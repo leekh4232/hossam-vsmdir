@@ -61,3 +61,13 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 - `--oidc`는 `@vscode/vsce` 4.x부터 있음. 3.x로 내리지 않음
 - 배포는 사용자가 요청할 때만 함. 배포 뒤 Marketplace에 새 버전이 보이는지 확인함
 - codicon 글꼴과 pdf.js는 `npm run vendor`(`vscode:prepublish`)가 `node_modules`에서 `media/codicons/`·`media/pdfjs/`로 복사함(`.gitignore` 대상). 처음 받은 뒤에는 `npm ci && npm run vendor`를 실행함. VSIX는 `--no-dependencies`로 만들어 `node_modules`를 넣지 않음
+
+## 수정사항 문서 반영
+
+> 앱 수정사항에 대해서 README.md와 앱 소개 웹 페이지, 블로그의 HossamApps 페이지에 내용을 반영할 것.
+
+이 저장소에서 세 곳은 아래와 같음
+
+- README.md: 저장소 맨 위의 `README.md`
+- 앱 소개 웹 페이지: https://vsmdir.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg`
