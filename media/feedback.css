@@ -1,0 +1,34 @@
+/* 「불편한 점 보내기」 입력창 */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0 auto; padding: 18px; max-width: 720px; height: 100vh; min-height: 440px; display: flex; flex-direction: column; gap: 10px;
+  color: var(--vscode-foreground); background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); line-height: 1.5;
+}
+h1 { margin: 0; font-size: 1.4em; }
+p { margin: 0; }
+label { font-weight: 600; }
+a { color: var(--vscode-textLink-foreground); }
+.notice { padding: 8px 12px; border-left: 3px solid var(--vscode-editorWarning-foreground); background: var(--vscode-textBlockQuote-background); }
+.muted { color: var(--vscode-descriptionForeground); }
+#title, #body {
+  width: 100%; padding: 6px 8px; font: inherit; border-radius: 4px;
+  color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+}
+#title::placeholder, #body::placeholder { color: var(--vscode-input-placeholderForeground); }
+#body { flex: 1; min-height: 120px; resize: none; }
+#login { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--vscode-panel-border); border-radius: 6px; }
+#code { font-family: var(--vscode-editor-font-family); font-size: 1.6em; letter-spacing: .08em; }
+#status { white-space: pre-line; overflow-wrap: anywhere; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gap { flex: 1; }
+button {
+  padding: 5px 14px; font: inherit; border: none; border-radius: 4px; cursor: pointer;
+  color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground);
+}
+button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button.primary { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
+button.primary:hover { background: var(--vscode-button-hoverBackground); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 1px; }

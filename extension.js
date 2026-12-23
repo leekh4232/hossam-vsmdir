@@ -8,11 +8,12 @@ const iconTheme = require('./lib/icontheme');
 const { effectiveKeys } = require('./lib/keypresets');
 const git = require('./lib/git');
 const { createTrees } = require('./lib/tree');
+const { FeedbackPanel } = require('./lib/feedbackpanel');
 const keys = () => effectiveKeys(cfg());
 
 const VIEW = 'vsmdir';
 // VSMdir 창은 여러 개 열 수 있다(새 VSMdir 창). panel·state 는 지금 창(마지막으로 앞에 있던 창)을 가리킨다
-let panel, ext, trees;
+let panel, ext, trees, feedback;
 const views = new Map();            // 창 → { state, start, watcher, watchDir }
 // 웹뷰가 알려 주는 현재 상태: 경로·커서·표시한 파일 (창 하나에 패널 하나)
 let state = { active: 0, panes: [] };
@@ -680,6 +681,7 @@ const MENU = [
   ['nextTab', 'chevron-right', '다음 탭'], ['prevTab', 'chevron-left', '이전 탭'],
   ['filter', 'filter', '목록 필터'], ['togglePreview', 'open-preview', '미리보기 창 열기·닫기'],
   ['batchRename', 'replace-all', '일괄 이름 바꾸기'], ['folderSizes', 'database', '폴더 크기 계산'],
+  ['feedback', 'feedback', '불편한 점 보내기'],
 ];
 // 기능키 막대(Mdir 맨 아랫줄): F1~F12 마다 연결된 동작과 짧은 이름. F2~F9 사용자 명령은 vsmdir.functionKeys 의 title
 function fkeyBar() {
@@ -708,10 +710,13 @@ A.menu = async () => {
 };
 // 명령 팔레트의 '단축키·메뉴 보기': 창이 닫혀 있으면 먼저 연다
 A.help = async () => { if (!panel) await openPanel(); return A.menu(); };
+A.feedback = () => feedback.open();
 
 // ---------------------------------------------------------------- 웹뷰
 function activate(context) {
   ext = context;
+  feedback = new FeedbackPanel(context);
+  context.subscriptions.push(feedback);
   const reg = (id, fn) => context.subscriptions.push(vscode.commands.registerCommand(id, fn));
   reg('vsmdir.show', () => openPanel());
   // 앞에 떠 있으면 닫고, 아니면 사이드바 트리와 함께 연다

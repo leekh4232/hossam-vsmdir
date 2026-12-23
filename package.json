@@ -2,7 +2,7 @@
   "name": "vsmdir",
   "displayName": "Hossam VSMdir",
   "description": "Mdir 키보드 조작에 탐색기·Finder 같은 표 목록을 더한 듀얼 패널 파일 관리자. 폴더 트리·탭·미리보기·폴더 비교·Git 표시",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "publisher": "leekh",
   "icon": "media/icon.png",
   "license": "MIT",
@@ -42,6 +42,7 @@
   "scripts": {
     "vendor": "node scripts/vendor.mjs",
     "screenshot": "node scripts/screenshot.mjs",
+    "test": "node --test test/feedback.test.js",
     "vscode:prepublish": "npm run vendor",
     "package": "vsce package --no-dependencies",
     "publish": "vsce publish --no-dependencies"
@@ -439,6 +440,11 @@
         "category": "Hossam VSMdir"
       },
       {
+        "command": "vsmdir.feedback",
+        "title": "불편한 점 보내기",
+        "category": "Hossam VSMdir"
+      },
+      {
         "command": "vsmdir.focusTree",
         "title": "사이드바 트리로 포커스",
         "category": "Hossam VSMdir"
@@ -722,6 +728,11 @@
           "command": "vsmdir.newWindow",
           "when": "webviewId == 'vsmdir' && webviewSection == 'background'",
           "group": "9_view@2"
+        },
+        {
+          "command": "vsmdir.feedback",
+          "when": "webviewId == 'vsmdir' && webviewSection == 'background'",
+          "group": "9_view@3"
         }
       ],
       "vsmdir.sortMenu": [
@@ -1494,6 +1505,10 @@
             "focusTree": {
               "type": "string",
               "description": "사이드바 트리로 포커스 (트리에서 Tab 은 목록으로)"
+            },
+            "feedback": {
+              "type": "string",
+              "description": "불편한 점 보내기"
             }
           },
           "additionalProperties": false,

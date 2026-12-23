@@ -15,6 +15,8 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 | `lib/icontheme.js` | 현재 파일 아이콘 테마 JSON을 읽어 웹뷰용 CSS 생성 |
 | `lib/tree.js` | 사이드바(활동 막대 `vsmdir-bar`)의 폴더 트리 보기 셋 `vsmdir.tree.ws`(워크스페이스)·`vsmdir.tree.fav`(즐겨찾기, 최근 폴더 묶음)·`vsmdir.tree.fs`(파일 시스템). VS Code 기본 트리(`TreeDataProvider`)라서 탐색기처럼 위아래로 놓이고 제목 줄로 접고 폄. 폴더 아래에 하위 폴더와 파일을 함께 보임(파일 마디는 `isFile`, 누르면 `openItem`). 목록 폴더 따라 펼치기(`reveal`, 펼쳐진 보기 중 `ws`→`fs`→`fav` 순서로 한 곳), 끌어다 놓기 |
 | `lib/keypresets.js` | 단축키 묶음 `MDIR`·`FINDER`. `vsmdir.keys`는 사용자가 덮어쓴 값만 담음 |
+| `lib/feedback.js` | 불편한 점 보내기의 로그인·토큰 갱신·이슈 등록·쓰던 글·창 사이 잠금. `vscode`를 쓰지 않음. 규격은 https://github.com/leekh4232/hossam-repo-sync/blob/main/docs/feedback-spec.md 이며 문구와 오류 처리를 앱마다 똑같이 맞춤 |
+| `lib/feedbackpanel.js` | 불편한 점 보내기 입력창(별도 웹뷰, `media/feedback.js`·`feedback.css`). 토큰과 `device_code`는 웹뷰에 넘기지 않음. 입력창이 열려 있는 동안 잠금 파일을 쥐어 VS Code 창 하나에서만 열림 |
 | `media/main.js` | 웹뷰 본체: 패널(하나)·목록 그리기·키 처리·메시지 처리 |
 | `media/nav.js` | 경로 표시줄(드롭다운), 끌어다 놓기 |
 | `media/extra.js` | 탭·이동 기록, 필터, 미리보기 창, 폴더 크기 표시, Git 표시 |
@@ -32,6 +34,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 ## 시험
 
 - 문법 검사: `for f in extension.js lib/*.js media/*.js; do node --check $f; done`
+- 불편한 점 보내기: `npm test` (가짜 서버. 실제 GitHub에는 연결하지 않음)
 - 확장 쪽 동작은 `vscode` 모듈을 가짜 객체로 바꿔 `extension.js`를 불러와 시험했음(저장소에 보관하지 않음)
 - 웹뷰는 `acquireVsCodeApi`를 흉내 내는 html에 `media/*.js`를 넣고 Chrome headless로 화면을 찍어 확인했음
 - 실제 VS Code 확인: `code --extensionDevelopmentPath=<이 폴더>`로 개발용 창을 띄운 뒤 `Developer: Reload Window`
