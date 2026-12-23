@@ -2,6 +2,17 @@
 
 AI가 다음 작업 전에 읽는 기록. 최신 항목이 위에 옴
 
+## 2026-12-23 불편한 점 보내기 (0.7.4)
+
+- 사용자 요청: 확장 안의 입력창에서 전송하면 `leekh4232/hossam-vsmdir`에 GitHub 이슈로 등록. 규격은 hossam-repo-sync의 `docs/feedback-spec.md`
+- 여는 곳: 명령 팔레트, `F12` 메뉴, 목록 빈 곳 우클릭. 단축키는 두 묶음 모두 비워 둠(`vsmdir.keys`의 `feedback`으로 지정)
+- `lib/feedback.js`(기기 로그인·갱신·등록·쓰던 글·잠금), `lib/feedbackpanel.js`(입력창 웹뷰), `media/feedback.js`·`feedback.css`. 새 의존성 없음
+- 토큰은 SecretStorage에만 두고 웹뷰에 넘기지 않음. 입력창은 VS Code 창 하나에서만 열리게 잠금 파일(`globalStorage`의 `feedback.lock`)로 막아 갱신이 겹치지 않게 함
+- 규격과 다른 점: 편집기 탭 닫기는 확장이 막을 수 없음. 보내는 중에 탭을 닫으면 결과를 알림으로 알리고, 그때 401이 오면 다시 로그인하지 않고 멈춤
+- 가짜 서버 시험(`npm test`) 1번, 9개 통과. VSIX 만들기 1번 성공
+- 남은 일: 실제 VS Code에서 입력창 모양·메뉴, 실제 로그인과 이슈 등록, 창 여러 개일 때의 잠금, Windows 확인.
+- 배포: `package.json` 버전은 0.7.3으로 두고, 배포 워크플로가 0.7.4로 올림
+
 ## 2026-12-23 저장소 이름 hossam-vsmdir
 
 - 사용자 요청: 저장소 이름을 앱 이름에 맞추고 마켓의 저장소 주소도 바꿈. `leekh4232/vsmdir` → `leekh4232/hossam-vsmdir`. 이전 주소는 GitHub가 새 주소로 넘김
