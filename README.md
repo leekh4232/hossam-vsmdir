@@ -10,7 +10,7 @@
 
 [![Marketplace](https://vsmarketplacebadges.dev/version-short/leekh.vsmdir.svg?label=Marketplace&color=0066b8)](https://marketplace.visualstudio.com/items?itemName=leekh.vsmdir)
 [![Installs](https://vsmarketplacebadges.dev/installs-short/leekh.vsmdir.svg?color=0066b8)](https://marketplace.visualstudio.com/items?itemName=leekh.vsmdir)
-[![Release](https://img.shields.io/github/v/release/leekh4232/vsmdir?label=release&color=3f54b5)](https://github.com/leekh4232/vsmdir/releases)
+[![Release](https://img.shields.io/github/v/release/leekh4232/hossam-vsmdir?label=release&color=3f54b5)](https://github.com/leekh4232/hossam-vsmdir/releases)
 ![VS Code ^1.90](https://img.shields.io/badge/VS%20Code-%5E1.90-007ACC)
 ![Vibe coded](https://img.shields.io/badge/vibe%20coded-Claude%20Code-d97757)
 [![Homepage](https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%ED%8E%98%EC%9D%B4%EC%A7%80-hvm.hossam.kr-24292f)](https://hvm.hossam.kr/)
@@ -22,7 +22,7 @@
 
 <br>
 
-> **바이브 코딩으로 만든 확장입니다.** 코드는 사람이 한 줄씩 쓰지 않았습니다. 이광호 강사가 원하는 동작을 말로 설명하고 Claude Code(Anthropic의 AI 코딩 에이전트)가 구현·시험했습니다. 쓰다가 이상한 점이 보이면 [이슈](https://github.com/leekh4232/vsmdir/issues)로 알려 주세요.
+> **바이브 코딩으로 만든 확장입니다.** 코드는 사람이 한 줄씩 쓰지 않았습니다. 이광호 강사가 원하는 동작을 말로 설명하고 Claude Code(Anthropic의 AI 코딩 에이전트)가 구현·시험했습니다. 쓰다가 이상한 점이 보이면 [이슈](https://github.com/leekh4232/hossam-vsmdir/issues)로 알려 주세요.
 
 ## 한눈에 보기
 

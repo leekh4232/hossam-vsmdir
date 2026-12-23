@@ -2,6 +2,11 @@
 
 AI가 다음 작업 전에 읽는 기록. 최신 항목이 위에 옴
 
+## 2026-12-23 저장소 이름 hossam-vsmdir
+
+- 사용자 요청: 저장소 이름을 앱 이름에 맞추고 마켓의 저장소 주소도 바꿈. `leekh4232/vsmdir` → `leekh4232/hossam-vsmdir`. 이전 주소는 GitHub가 새 주소로 넘김
+- README·소개 페이지·`llms.txt`·`package.json`·작업 지침의 주소를 바꾸고 시험 없이 배포. 마켓 게시 정책은 사용자가 새 저장소 이름으로 등록함
+
 ## 2026-12-23 이름 Hossam VSMdir, 도메인 hvm.hossam.kr
 
 - 사용자 요청: 도메인을 `hvm.hossam.kr`로, 앱 이름을 `Hossam VSMdir`로 바꾸고 시험 없이 배포

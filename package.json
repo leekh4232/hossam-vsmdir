@@ -8,11 +8,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/leekh4232/vsmdir"
+    "url": "https://github.com/leekh4232/hossam-vsmdir"
   },
   "homepage": "https://hvm.hossam.kr/",
   "bugs": {
-    "url": "https://github.com/leekh4232/vsmdir/issues"
+    "url": "https://github.com/leekh4232/hossam-vsmdir/issues"
   },
   "author": {
     "name": "이광호",

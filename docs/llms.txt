@@ -11,10 +11,10 @@
 
 ## Docs
 
-- [README (전체 단축키 표 · 모든 설정의 기본값)](https://raw.githubusercontent.com/leekh4232/vsmdir/main/README.md): 사용 방법, 단축키, 설정 표
+- [README (전체 단축키 표 · 모든 설정의 기본값)](https://raw.githubusercontent.com/leekh4232/hossam-vsmdir/main/README.md): 사용 방법, 단축키, 설정 표
 - [소개 페이지](https://hvm.hossam.kr/): 기능 요약
 
 ## Optional
 
-- [GitHub 저장소](https://github.com/leekh4232/vsmdir)
+- [GitHub 저장소](https://github.com/leekh4232/hossam-vsmdir)
 - [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=leekh.vsmdir)

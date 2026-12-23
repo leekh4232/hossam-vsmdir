@@ -57,16 +57,16 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 - **`main`에 push한 커밋 메시지에 `build`가 들어가면 Marketplace 배포가 시작됨** (`.github/workflows/build-and-publish.yml`). `rebuild` 같은 단어에도 걸리니 배포하지 않을 때는 이 글자를 넣지 않음
 - 메시지에 `major`·`minor`가 있으면 그 단위로, 없으면 `patch`로 버전을 올림. 예: `feat: folder compare (minor build)`
 - 버전 올림 커밋(`chore: release vX.Y.Z [skip ci]`)과 태그는 워크플로가 만듦. 배포 뒤에는 `git pull`로 받아 둠
-- 인증은 Marketplace Trusted Publishing(`vsce publish --oidc`). PAT 시크릿은 쓰지 않음. 정책은 게시자 `leekh`에 저장소 `leekh4232/vsmdir`·워크플로 `build-and-publish.yml`로 등록되어 있음. 워크플로 파일 이름을 바꾸면 정책도 고침
+- 인증은 Marketplace Trusted Publishing(`vsce publish --oidc`). PAT 시크릿은 쓰지 않음. 정책은 게시자 `leekh`에 저장소 `leekh4232/hossam-vsmdir`·워크플로 `build-and-publish.yml`로 등록되어 있음. 워크플로 파일 이름을 바꾸면 정책도 고침
 - `--oidc`는 `@vscode/vsce` 4.x부터 있음. 3.x로 내리지 않음
 - 배포는 사용자가 요청할 때만 함. 배포 뒤 Marketplace에 새 버전이 보이는지 확인함
 - codicon 글꼴과 pdf.js는 `npm run vendor`(`vscode:prepublish`)가 `node_modules`에서 `media/codicons/`·`media/pdfjs/`로 복사함(`.gitignore` 대상). 처음 받은 뒤에는 `npm ci && npm run vendor`를 실행함. VSIX는 `--no-dependencies`로 만들어 `node_modules`를 넣지 않음
 
 ## 수정사항 문서 반영
 
-> 앱 수정사항은 README.md와 앱 소개 웹 페이지까지만 반영함. HossamApps 카드와 블로그 글은 고치지 않고 총괄 팀장 하린에게 넘김(2026-12-18 주인 결정)
+> 앱 수정사항은 README.md와 앱 소개 웹 페이지까지만 반영함. HossamApps 카드와 블로그 글은 고치지 않고 총괄 팀장 똘똘이에게 넘김(2026-12-18 주인 결정)
 
-이 저장소에서 고칠 두 곳과 하린에게 넘길 한 곳은 아래와 같음
+이 저장소에서 고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같음
 
 - README.md: 저장소 맨 위의 `README.md`
 - 앱 소개 웹 페이지: https://hvm.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
