@@ -70,4 +70,4 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 
 - README.md: 저장소 맨 위의 `README.md`
 - 앱 소개 웹 페이지: https://hvm.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
-- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 하린에게 넘김)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 똘똘이에게 넘김)
