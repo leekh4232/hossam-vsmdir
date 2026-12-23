@@ -1,6 +1,16 @@
-# VSMdir 작업 기록
+# Hossam VSMdir 작업 기록
 
 AI가 다음 작업 전에 읽는 기록. 최신 항목이 위에 옴
+
+## 2026-12-23 이름 Hossam VSMdir, 도메인 hvm.hossam.kr
+
+- 사용자 요청: 도메인을 `hvm.hossam.kr`로, 앱 이름을 `Hossam VSMdir`로 바꾸고 시험 없이 배포
+- 도메인: `docs/CNAME`·소개 페이지·`llms.txt`·`robots.txt`·`sitemap.xml`·README·`package.json` homepage·작업 지침을 바꿈. 옛 주소 `vsmdir.hossam.kr`은 DNS가 끊겨 열리지 않음
+- 이름: `displayName`·설정 제목·명령 범주·사이드바와 창 제목·알림·터미널 이름·F12 메뉴·우클릭 메뉴(`Hossam VSMdir에서 열기`)를 바꿈. `새 VSMdir 창`은 명령 팔레트에서 이름이 두 번 나오지 않게 `새 창 (옆 칸)`으로 바꿈
+- 그대로 둔 것: 확장 id `leekh.vsmdir`, 명령·설정 키 `vsmdir.*`, 보기 id, 저장소 이름, 저장된 상태 키, 코드 주석의 짧은 이름 `VSMdir`, 이 문서의 지난 기록
+- 스크린샷 스크립트의 사이드바·탭 이름을 바꾸고(탭 너비 150 → 170px) `preview.png`를 다시 찍음
+- 시험 안 함(사용자 지시). 실제 VS Code에서는 아직 확인하지 않음
+- 남은 일: `package.json`의 `description`에 이미 뺀 `듀얼 패널`·`폴더 비교`가 남아 있음(이번 요청 밖이라 고치지 않음)
 
 ## 2026-12-05 파일을 창 분할 없이 열기
 

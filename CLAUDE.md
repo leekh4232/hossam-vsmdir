@@ -1,4 +1,4 @@
-# VSMdir 작업 지침
+# Hossam VSMdir 작업 지침
 
 Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`extension.js`, `lib/*.js`, `media/*.js`)
 
@@ -22,7 +22,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 | `media/main.css` | 웹뷰 스타일 |
 
 - 웹뷰 스크립트는 `main.js` → `nav.js` → `extra.js` → `finder.js` 순서로 읽는 일반 스크립트이며 전역을 공유함. `nav.js`가 `main.js`의 `vscode`를 쓰므로 순서를 바꾸지 않음. `ready` 메시지는 모든 스크립트를 읽은 뒤 `finder.js` 끝에서 보냄
-- VSMdir 창(웹뷰 패널)은 여러 개 열 수 있음(새 VSMdir 창). `extension.js`의 `views` Map이 창마다 상태·폴더 감시를 들고, `panel`·`state`는 마지막으로 앞에 있던 창을 가리킴. 창에서 온 메시지에는 그 창으로 답함
+- Hossam VSMdir 창(웹뷰 패널)은 여러 개 열 수 있음(새 창 (옆 칸)). `extension.js`의 `views` Map이 창마다 상태·폴더 감시를 들고, `panel`·`state`는 마지막으로 앞에 있던 창을 가리킴. 창에서 온 메시지에는 그 창으로 답함
 - `p.items`에 그룹 머리줄(`hdr: true`)이 섞일 수 있음. 커서 이동·표시·열기에서 `hdr`를 건너뜀(`skipHdr`)
 - 웹뷰 CSP가 인라인 `style="…"` 속성을 막음. 스타일은 클래스나 `el.style.setProperty`·CSSOM으로 줌
 - 목록 우클릭 메뉴는 `data-vscode-context`(`webviewSection`: `item`·`background`)와 `package.json`의 `webview/context` 메뉴로 만듦. 트리 우클릭 메뉴는 `view/item/context`(`view =~ /^vsmdir\.tree\./`, `viewItem`: `folder`·`favorite`·`workspace`, 파일은 `file`·`fileArchive`, 묶음 마디는 `group`). 트리의 파일에서 부른 명령은 `onTreeFile`이 `treeFile`을 잠깐 세워 `selection()`·`cwd()`가 그 파일을 가리키게 함. 그래서 목록용 동작(`A.*`)은 대상을 첫 `await` 전에 정해야 함
@@ -41,7 +41,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 | 파일 | 용도 |
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 한눈에 보기 표, 사용 방법, 단축키 표(`<details>`), 설정 표 |
-| `docs/index.html` | GitHub Pages 소개 페이지 https://vsmdir.hossam.kr (`docs/CNAME`). 기능 카드는 짝수 개(지금 8개) |
+| `docs/index.html` | GitHub Pages 소개 페이지 https://hvm.hossam.kr (`docs/CNAME`). 기능 카드는 짝수 개(지금 8개) |
 | `docs/llms.txt` · `robots.txt` · `sitemap.xml` | AI · 크롤러용. 기능·키·요구 버전이 바뀌면 `llms.txt`와 `index.html`의 JSON-LD도 맞춤 |
 | `media/readme/*.png` · `docs/assets/*.png` | 스크린샷. 같은 그림을 두 곳에 둠 |
 
@@ -69,5 +69,5 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 이 저장소에서 고칠 두 곳과 하린에게 넘길 한 곳은 아래와 같음
 
 - README.md: 저장소 맨 위의 `README.md`
-- 앱 소개 웹 페이지: https://vsmdir.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
-- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 하린에게 넘김)
+- 앱 소개 웹 페이지: https://hvm.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 하린에게 넘김)

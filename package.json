@@ -1,6 +1,6 @@
 {
   "name": "vsmdir",
-  "displayName": "VSMdir",
+  "displayName": "Hossam VSMdir",
   "description": "Mdir 키보드 조작에 탐색기·Finder 같은 표 목록을 더한 듀얼 패널 파일 관리자. 폴더 트리·탭·미리보기·폴더 비교·Git 표시",
   "version": "0.7.1",
   "publisher": "leekh",
@@ -10,7 +10,7 @@
     "type": "git",
     "url": "https://github.com/leekh4232/vsmdir"
   },
-  "homepage": "https://vsmdir.hossam.kr/",
+  "homepage": "https://hvm.hossam.kr/",
   "bugs": {
     "url": "https://github.com/leekh4232/vsmdir/issues"
   },
@@ -56,7 +56,7 @@
       "activitybar": [
         {
           "id": "vsmdir-bar",
-          "title": "VSMdir",
+          "title": "Hossam VSMdir",
           "icon": "media/vsmdir.svg"
         }
       ]
@@ -81,372 +81,372 @@
       {
         "command": "vsmdir.toggle",
         "title": "열기/닫기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.show",
-        "title": "VSMdir 열기",
-        "category": "VSMdir"
+        "title": "Hossam VSMdir 열기",
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.open",
         "title": "열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.view",
         "title": "편집기로 보기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openExternal",
         "title": "기본 앱으로 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openTerminalHere",
         "title": "터미널에서 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openWorkspace",
         "title": "VS Code 작업 영역으로 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.revealActive",
         "title": "편집 중인 파일 위치로 이동",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openInVSMdir",
-        "title": "VSMdir에서 열기",
-        "category": "VSMdir"
+        "title": "Hossam VSMdir에서 열기",
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.searchInFolder",
         "title": "이 폴더에서 검색",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openBeside",
         "title": "옆에 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.gitDiff",
         "title": "Git 변경 내용 보기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.gitStage",
         "title": "Git 스테이징",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.gitDiscard",
         "title": "Git 변경 되돌리기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.terminal",
         "title": "터미널 보기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.copy",
         "title": "다른 폴더로 복사…",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.move",
         "title": "다른 폴더로 이동…",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.delete",
         "title": "삭제",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.trash",
         "title": "휴지통으로 이동",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.rename",
         "title": "이름 바꾸기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.mkdir",
         "title": "새 폴더",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.newFile",
         "title": "새 파일",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.attrib",
         "title": "특성 변경…",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.clipCopy",
         "title": "복사",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.clipCut",
         "title": "잘라내기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.paste",
         "title": "붙여넣기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.copyPath",
         "title": "경로 복사",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.reveal",
         "title": "파일 탐색기에서 표시",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.revealMac",
         "title": "Finder에서 보기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.props",
         "title": "속성",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.propsMac",
         "title": "정보 가져오기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.compress",
         "title": "ZIP 파일로 압축",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.compressMove",
         "title": "압축 후 원본 삭제",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.extract",
         "title": "압축 풀기…",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.mcd",
         "title": "MCD - 폴더 찾아 이동",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.qcd",
         "title": "QCD - 자주 가는 폴더",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.find",
         "title": "파일 찾기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.cmdline",
         "title": "명령 실행",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.menu",
         "title": "메뉴",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.help",
         "title": "단축키·메뉴 보기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.refresh",
         "title": "새로 고침",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.fkey",
         "title": "기능키 실행",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.sort_name",
         "title": "이름",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.sort_mtime",
         "title": "수정한 날짜",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.sort_type",
         "title": "유형",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.sort_size",
         "title": "크기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.toggleHidden",
         "title": "숨김 항목 표시 켜기·끄기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.toggleSystem",
         "title": "시스템 항목 표시 켜기·끄기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.toggleTree",
         "title": "폴더 트리(사이드바) 열기·닫기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.editPath",
         "title": "경로 직접 입력",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.addFavorite",
         "title": "즐겨찾기에 추가",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.removeFavorite",
         "title": "즐겨찾기에서 제거",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.toggleGrid",
         "title": "격자 보이기 켜기·끄기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.back",
         "title": "뒤로",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.forward",
         "title": "앞으로",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.newTab",
         "title": "새 탭",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openInNewTab",
         "title": "새 탭에서 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.closeTab",
         "title": "탭 닫기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.nextTab",
         "title": "다음 탭",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.prevTab",
         "title": "이전 탭",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.filter",
         "title": "목록 필터",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.togglePreview",
         "title": "미리보기 창 열기·닫기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.batchRename",
         "title": "일괄 이름 바꾸기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.folderSizes",
         "title": "폴더 크기 계산",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.treeOpen",
         "title": "트리의 폴더 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.treePaste",
         "title": "트리의 폴더에 붙여넣기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.undo",
         "title": "실행 취소",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.quickLook",
         "title": "훑어보기 (Quick Look)",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.openWith",
         "title": "다른 앱으로 열기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.revealInExplorer",
         "title": "VS Code 탐색기에서 보기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.newWindow",
-        "title": "새 VSMdir 창",
-        "category": "VSMdir"
+        "title": "새 창 (옆 칸)",
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.groupBy",
         "title": "그룹으로 묶기",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.focusTree",
         "title": "사이드바 트리로 포커스",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       },
       {
         "command": "vsmdir.focusList",
         "title": "파일 목록으로 포커스",
-        "category": "VSMdir"
+        "category": "Hossam VSMdir"
       }
     ],
     "submenus": [
@@ -1157,7 +1157,7 @@
       ]
     },
     "configuration": {
-      "title": "VSMdir",
+      "title": "Hossam VSMdir",
       "properties": {
         "vsmdir.confirmDelete": {
           "type": "boolean",
@@ -1313,7 +1313,7 @@
             },
             "menu": {
               "type": "string",
-              "description": "VSMdir 메뉴 (기능과 키 목록)"
+              "description": "Hossam VSMdir 메뉴 (기능과 키 목록)"
             },
             "props": {
               "type": "string",
@@ -1485,7 +1485,7 @@
             },
             "newWindow": {
               "type": "string",
-              "description": "새 VSMdir 창 (옆 칸)"
+              "description": "새 창 (옆 칸)"
             },
             "groupBy": {
               "type": "string",

@@ -38,7 +38,7 @@ const files = [['.gitignore', 120], ['CHANGELOG.md', 5120], ['extension.js', 419
 const entries = [...dirs.map(name => ({ name, isDir: true, size: 0, mtime: T, ctime: T })),
   ...files.map(([name, size]) => ({ name, isDir: false, size, mtime: T, ctime: T }))];
 const gitMap = { src: { c: 'M', dir: true }, 'extension.js': { c: 'M' }, 'changelog.md': { c: 'U' } };
-const readme = `# VSMdir
+const readme = `# Hossam VSMdir
 
 Mdir 키보드 조작에 탐색기·Finder 같은 표 목록을 더한
 VS Code 안의 파일 관리자입니다.
@@ -146,7 +146,7 @@ body { margin: 0; height: 100vh; display: flex; flex-direction: column; backgrou
 .ind { width: 8px; flex: none; align-self: stretch; margin-left: 8px; border-left: 1px solid #585858; }
 .ed { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tabs { height: 35px; flex: none; display: flex; background: #181818; border-bottom: 1px solid #2b2b2b; }
-.tab { width: 150px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #1f1f1f; border-top: 1px solid #0078d4; border-right: 1px solid #2b2b2b; color: #fff; }
+.tab { width: 170px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #1f1f1f; border-top: 1px solid #0078d4; border-right: 1px solid #2b2b2b; color: #fff; }
 .tab .vsm { width: 16px; height: 16px; }
 .tab .vsm::before { width: 16px; height: 16px; -webkit-mask-size: 16px; display: block; }
 .tab .x { margin-left: auto; font-size: 14px; }
@@ -158,14 +158,14 @@ iframe { flex: 1; border: none; width: 100%; background: #1f1f1f; }
   <div class="act"><i class="codicon codicon-files"></i><i class="codicon codicon-search"></i><i class="codicon codicon-source-control"></i>
     <i class="codicon codicon-extensions"></i><span class="vsm on"></span></div>
   <div class="side">
-    <div class="shead">VSMDIR</div>
+    <div class="shead">HOSSAM VSMDIR</div>
     <div class="vhead"><span class="t"><i class="codicon codicon-chevron-down"></i>워크스페이스</span></div>
     <div class="grow">${tree}</div>
     <div class="vhead shut"><span class="t"><i class="codicon codicon-chevron-right"></i>즐겨찾기</span></div>
     <div class="vhead shut"><span class="t"><i class="codicon codicon-chevron-right"></i>파일 시스템</span></div>
   </div>
   <div class="ed">
-    <div class="tabs"><div class="tab"><span class="vsm"></span>VSMdir<i class="codicon codicon-close x"></i></div></div>
+    <div class="tabs"><div class="tab"><span class="vsm"></span>Hossam VSMdir<i class="codicon codicon-close x"></i></div></div>
     <iframe src="webview.html"></iframe>
   </div>
 </div>

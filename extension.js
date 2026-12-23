@@ -18,7 +18,7 @@ const views = new Map();            // 창 → { state, start, watcher, watchDir
 let state = { active: 0, panes: [] };
 function setCurrent(p) { panel = p; state = views.get(p).state; }
 const broadcast = m => { for (const p of views.keys()) p.webview.postMessage(m); };
-const status = msg => vscode.window.setStatusBarMessage('VSMdir: ' + msg, 3000);
+const status = msg => vscode.window.setStatusBarMessage('Hossam VSMdir: ' + msg, 3000);
 let clip = null;                    // { move: bool, paths: [] }
 const terminals = new Map();        // 폴더별 VSMdir 터미널
 const mcdCache = new Map();
@@ -30,7 +30,7 @@ let treeFile = null;
 const cwd = () => (treeFile ? path.dirname(treeFile) : pane()?.path);
 const post = m => panel && panel.webview.postMessage(m);
 const isBg = arg => arg && arg.webviewSection === 'background';
-const err = e => vscode.window.showErrorMessage('VSMdir: ' + (e.message || e));
+const err = e => vscode.window.showErrorMessage('Hossam VSMdir: ' + (e.message || e));
 
 function selection() {
   if (treeFile) return [treeFile];
@@ -57,7 +57,7 @@ function expandVars(cmd) {
 function terminalAt(dir) {
   let t = terminals.get(dir);
   if (!t || t.exitStatus) {
-    t = vscode.window.createTerminal({ name: 'VSMdir: ' + (path.basename(dir) || dir), cwd: dir });
+    t = vscode.window.createTerminal({ name: 'Hossam VSMdir: ' + (path.basename(dir) || dir), cwd: dir });
     terminals.set(dir, t);
   }
   return t;
@@ -172,7 +172,7 @@ A.view = () => {
 // 옆에 열기: 표시한 파일(없으면 커서의 파일)을 모두 편집기 옆 칸에 고정 탭으로 연다
 A.openBeside = async () => {
   const files = selection().filter(p => !isDirPath(p));
-  if (!files.length) return vscode.window.setStatusBarMessage('VSMdir: 열 파일을 고르세요', 3000);
+  if (!files.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 열 파일을 고르세요', 3000);
   for (const p of files) {
     await vscode.commands.executeCommand('vscode.open', vscode.Uri.file(p), { preview: false, viewColumn: vscode.ViewColumn.Beside, preserveFocus: true });
   }
@@ -273,7 +273,7 @@ async function setClip(move) {
   if (!paths.length) return;
   clip = { move, paths };
   try { await ops.setClipboardFiles(paths); } catch { /* 운영체제 클립보드는 실패해도 VSMdir 안에서는 동작 */ }
-  vscode.window.setStatusBarMessage(`VSMdir: ${paths.length}개 항목을 ${move ? '잘라냈습니다' : '복사했습니다'}`, 3000);
+  vscode.window.setStatusBarMessage(`Hossam VSMdir: ${paths.length}개 항목을 ${move ? '잘라냈습니다' : '복사했습니다'}`, 3000);
 }
 A.clipCopy = () => setClip(false);
 A.clipCut = () => setClip(true);
@@ -291,7 +291,7 @@ A.paste = async arg => {
   } else if (osFiles.length) {
     await transfer(osFiles, dest, false);
   } else {
-    vscode.window.setStatusBarMessage('VSMdir: 붙여넣을 항목이 없습니다', 3000);
+    vscode.window.setStatusBarMessage('Hossam VSMdir: 붙여넣을 항목이 없습니다', 3000);
   }
   trees.refresh();      // 폴더를 붙여넣었으면 트리에도 보이게
 };
@@ -320,14 +320,14 @@ async function dropData(files, dest) {
       await fs.promises.mkdir(path.dirname(target), { recursive: true });
       await fs.promises.writeFile(target, Buffer.from(f.data));
     }
-    vscode.window.setStatusBarMessage(`VSMdir: ${files.length}개 파일을 복사했습니다`, 3000);
+    vscode.window.setStatusBarMessage(`Hossam VSMdir: ${files.length}개 파일을 복사했습니다`, 3000);
   } catch (e) { err(e); }
   refresh();
 }
 A.copyPath = arg => {
   const s = arg?.path ? [arg.path] : selection();     // 트리에서 우클릭했으면 그 폴더
   vscode.env.clipboard.writeText(s.map(p => (ops.isWin ? `"${p}"` : p)).join(os.EOL));
-  vscode.window.setStatusBarMessage(`VSMdir: 경로 ${s.length}개를 복사했습니다`, 3000);
+  vscode.window.setStatusBarMessage(`Hossam VSMdir: 경로 ${s.length}개를 복사했습니다`, 3000);
 };
 
 // 탐색기·Finder에서 열기
@@ -410,7 +410,7 @@ A.qcd = () => {
     const it = qp.selectedItems[0];
     if (!it) return;
     if (slots[it.i]) { go(slots[it.i]); qp.hide(); }
-    else { slots[it.i] = here; save(); vscode.window.setStatusBarMessage(`VSMdir: QCD ${(it.i + 1) % 10}에 저장했습니다`, 3000); }
+    else { slots[it.i] = here; save(); vscode.window.setStatusBarMessage(`Hossam VSMdir: QCD ${(it.i + 1) % 10}에 저장했습니다`, 3000); }
   });
   qp.onDidHide(() => qp.dispose());
   build();
@@ -528,7 +528,7 @@ A.compressMove = () => compress(true);
 // Ctrl+X 압축 풀기
 A.extract = async () => {
   const c = treeFile ? { name: path.basename(treeFile), path: treeFile } : pane()?.cur;
-  if (!c || c.isDir || !ops.isArchive(c.name)) { vscode.window.setStatusBarMessage('VSMdir: 압축 파일에서 사용하세요', 3000); return; }
+  if (!c || c.isDir || !ops.isArchive(c.name)) { vscode.window.setStatusBarMessage('Hossam VSMdir: 압축 파일에서 사용하세요', 3000); return; }
   const dir = cwd(), base = path.parse(c.name).name.replace(/\.tar$/i, '');
   const dest = await pickFolder(`압축 풀기 - ${c.name}`, [
     { label: '$(folder) 여기에 풀기', description: dir, dest: dir },
@@ -552,7 +552,7 @@ function applyPattern(pat, name, i) {
 }
 A.batchRename = async () => {
   const srcs = selection();
-  if (!srcs.length) return vscode.window.setStatusBarMessage('VSMdir: 이름을 바꿀 항목을 표시하세요', 3000);
+  if (!srcs.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 이름을 바꿀 항목을 표시하세요', 3000);
   const names = srcs.map(p => path.basename(p));
   const mode = await vscode.window.showQuickPick([
     { label: '$(symbol-string) 패턴으로 바꾸기', description: '[N] 이름 · [E] 확장자 · [C] 번호 · [C3] 세 자리 번호', v: 'pattern' },
@@ -583,7 +583,7 @@ A.batchRename = async () => {
     make = n => n.replace(re, to);
   }
   const plan = srcs.map((p, i) => ({ from: p, to: path.join(path.dirname(p), make(names[i], i)) })).filter(x => x.from !== x.to);
-  if (!plan.length) return vscode.window.setStatusBarMessage('VSMdir: 바뀌는 이름이 없습니다', 3000);
+  if (!plan.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 바뀌는 이름이 없습니다', 3000);
   const bad = plan.find(x => /[\\/:*?"<>|]/.test(path.basename(x.to)) && ops.isWin || !path.basename(x.to).trim());
   if (bad) return err(`쓸 수 없는 이름입니다: ${path.basename(bad.to)}`);
   const dup = plan.find((x, i) => plan.findIndex(y => ops.samePath(y.to, x.to)) !== i);
@@ -673,7 +673,7 @@ const MENU = [
   ['editPath', 'edit', '경로 직접 입력'], ['toggleHidden', 'eye', '숨김 항목 표시 켜기·끄기'],
   ...(ops.isWin ? [['toggleSystem', 'shield', '시스템 항목 표시 켜기·끄기']] : []),
   ['undo', 'discard', '실행 취소'], ['quickLook', 'eye', '훑어보기 (Quick Look)'], ['openWith', 'link-external', '다른 앱으로 열기'],
-  ['revealInExplorer', 'files', 'VS Code 탐색기에서 보기'], ['newWindow', 'empty-window', '새 VSMdir 창'], ['groupBy', 'group-by-ref-type', '그룹으로 묶기'],
+  ['revealInExplorer', 'files', 'VS Code 탐색기에서 보기'], ['newWindow', 'empty-window', '새 창 (옆 칸)'], ['groupBy', 'group-by-ref-type', '그룹으로 묶기'],
   ['focusTree', 'list-tree', '사이드바 트리로 포커스'],
   ['back', 'arrow-left', '뒤로'], ['forward', 'arrow-right', '앞으로'],
   ['newTab', 'add', '새 탭'], ['openInNewTab', 'link-external', '새 탭에서 열기'], ['closeTab', 'close', '탭 닫기'],
@@ -698,9 +698,9 @@ A.menu = async () => {
   const k = id => keyOf(id) || '없음';
   items.push({ label: '', kind: vscode.QuickPickItemKind.Separator },
     { label: '$(info) 이동 키', description: `↑↓ PgUp PgDn Home End · 상위 폴더 ${k('parent')} · 표시 ${k('mark')} · 글자 입력 빠른 이동`, id: '' },
-    { label: '$(keyboard) 키 바꾸기', description: 'VSMdir › Keys 설정', id: 'keys' },
+    { label: '$(keyboard) 키 바꾸기', description: 'Hossam VSMdir › Keys 설정', id: 'keys' },
     { label: '$(settings-gear) 설정 열기', description: 'F2~F9 사용자 명령, 레이아웃 등', id: 'settings' });
-  const pick = await vscode.window.showQuickPick(items, { title: 'VSMdir 메뉴', placeHolder: '실행할 기능을 고르세요', matchOnDescription: true });
+  const pick = await vscode.window.showQuickPick(items, { title: 'Hossam VSMdir 메뉴', placeHolder: '실행할 기능을 고르세요', matchOnDescription: true });
   if (!pick || !pick.id) return;
   if (pick.id === 'settings') return vscode.commands.executeCommand('workbench.action.openSettings', 'vsmdir');
   if (pick.id === 'keys') return vscode.commands.executeCommand('workbench.action.openSettings', 'vsmdir.keys');
@@ -789,7 +789,7 @@ async function openPanel(preserveFocus = false, opts = {}) {
   }
   const media = vscode.Uri.joinPath(ext.extensionUri, 'media');
   const codicons = vscode.Uri.joinPath(ext.extensionUri, 'media', 'codicons');      // npm run vendor 로 복사
-  const p = vscode.window.createWebviewPanel(VIEW, 'VSMdir', { viewColumn: opts.newWindow ? vscode.ViewColumn.Beside : vscode.ViewColumn.One, preserveFocus }, {
+  const p = vscode.window.createWebviewPanel(VIEW, 'Hossam VSMdir', { viewColumn: opts.newWindow ? vscode.ViewColumn.Beside : vscode.ViewColumn.One, preserveFocus }, {
     enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [media, codicons, ...iconTheme.extensionRoots(), ...ops.drives().map(d => vscode.Uri.file(d)), vscode.Uri.file(os.tmpdir())],
   });
   views.set(p, { state: { active: 0, panes: [] }, start: opts.start });
@@ -934,9 +934,9 @@ A.addFavorite = async arg => {
   const p = folderArg(arg);
   if (!p) return;
   const list = favorites();
-  if (list.some(x => ops.samePath(x, p))) return vscode.window.setStatusBarMessage(`VSMdir: 이미 즐겨찾기에 있습니다 - ${p}`, 3000);
+  if (list.some(x => ops.samePath(x, p))) return vscode.window.setStatusBarMessage(`Hossam VSMdir: 이미 즐겨찾기에 있습니다 - ${p}`, 3000);
   await setFavorites([...list, p]);
-  vscode.window.setStatusBarMessage(`VSMdir: 즐겨찾기에 추가했습니다 - ${p}`, 3000);
+  vscode.window.setStatusBarMessage(`Hossam VSMdir: 즐겨찾기에 추가했습니다 - ${p}`, 3000);
 };
 // VS Code 작업 영역으로 열기: 대상은 folderArg 와 같다(트리 폴더 → 커서의 폴더 → 지금 폴더)
 A.openWorkspace = async arg => {
@@ -985,7 +985,7 @@ async function revealPath(p) {
 }
 A.revealActive = () => {
   const f = editorFile();
-  if (!f) return vscode.window.setStatusBarMessage('VSMdir: 편집기에 열린 파일이 없습니다', 3000);
+  if (!f) return vscode.window.setStatusBarMessage('Hossam VSMdir: 편집기에 열린 파일이 없습니다', 3000);
   return revealPath(f);
 };
 
@@ -1000,13 +1000,13 @@ A.gitDiff = async () => {
 };
 A.gitStage = async () => {
   const groups = git.changesUnder(selection()).filter(g => g.work.length);
-  if (!groups.length) return vscode.window.setStatusBarMessage('VSMdir: 스테이징할 변경이 없습니다', 3000);
+  if (!groups.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 스테이징할 변경이 없습니다', 3000);
   try { for (const g of groups) await g.repo.add(g.work); } catch (e) { return err(e); }
-  vscode.window.setStatusBarMessage(`VSMdir: ${groups.reduce((n, g) => n + g.work.length, 0)}개 파일을 스테이징했습니다`, 3000);
+  vscode.window.setStatusBarMessage(`Hossam VSMdir: ${groups.reduce((n, g) => n + g.work.length, 0)}개 파일을 스테이징했습니다`, 3000);
 };
 A.gitDiscard = async () => {
   const groups = git.changesUnder(selection()).filter(g => g.work.length);
-  if (!groups.length) return vscode.window.setStatusBarMessage('VSMdir: 되돌릴 변경이 없습니다', 3000);
+  if (!groups.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 되돌릴 변경이 없습니다', 3000);
   const files = groups.flatMap(g => g.work);
   const list = files.slice(0, 10).map(f => path.basename(f)).join(', ') + (files.length > 10 ? ` 외 ${files.length - 10}개` : '');
   const ok = await vscode.window.showWarningMessage(`파일 ${files.length}개의 변경을 되돌릴까요?`,

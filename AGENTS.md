@@ -1,4 +1,4 @@
-# VSMdir 작업 지침
+# Hossam VSMdir 작업 지침
 
 ## 수정사항 문서 반영
 
@@ -7,5 +7,5 @@
 이 저장소에서 고칠 두 곳과 하린에게 넘길 한 곳은 아래와 같음
 
 - README.md: 저장소 맨 위의 `README.md`
-- 앱 소개 웹 페이지: https://vsmdir.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
-- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 하린에게 넘김)
+- 앱 소개 웹 페이지: https://hvm.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 하린에게 넘김)

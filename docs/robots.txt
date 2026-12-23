@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vsmdir.hossam.kr/sitemap.xml
+Sitemap: https://hvm.hossam.kr/sitemap.xml
