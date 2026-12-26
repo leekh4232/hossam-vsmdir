@@ -12,6 +12,15 @@ const panes = [0].map(i => ({
   tabs: [], tab: 0, filter: '', git: null,     // 탭·필터·Git 표시 (extra.js)
 }));
 const visible = () => panes;
+// 한글 이름은 모아 쓴 꼴(NFC)과 풀어쓴 꼴(NFD)이 섞여 있다. 견줄 때는 모아 쓴 꼴로 맞춘다
+const nfc = s => s.normalize('NFC');
+// 같은 파일로 볼 이름의 꼴 (lib/fsops.js 의 key 와 같음)
+const nkey = n => (platform === 'linux' ? n : (platform === 'darwin' ? nfc(n) : n).toLowerCase());
+const samePath = (a, b) => nkey(a) === nkey(b);
+// Mac 의 앱은 폴더이지만 파일처럼 다룬다
+const isApp = e => platform === 'darwin' && e.isDir && /\.app$/i.test(e.name);
+// 한글을 조합하는 중에 누른 키. Enter 를 이때 처리하면 덜 된 글자로 실행되고, 조합이 끝난 뒤 한 번 더 온다
+const composing = e => e.isComposing || e.keyCode === 229;
 
 // ---------------------------------------------------------------- 도구 모음
 const BUTTONS = [
@@ -250,7 +259,7 @@ function rebuild(p, focusName) {
 function rowHtml(p, i) {
   const e = p.items[i];
   if (e.hdr) return hdrHtml(e, i);
-  const ctx = esc(JSON.stringify({ webviewSection: 'item', isDir: !!e.isDir && !e.up, isArchive: !e.isDir && ARCH.includes(e.name.split('.').pop().toLowerCase()), hasGit: !!gitOf(p, e), preventDefaultContextMenuItems: true }));
+  const ctx = esc(JSON.stringify({ webviewSection: 'item', isDir: !!e.isDir && !e.up, isArchive: ARCH.includes(extOf(e)), hasGit: !!gitOf(p, e), preventDefaultContextMenuItems: true }));
   const g = gitOf(p, e);
   // .gitignore 에 걸린 항목은 VS Code 탐색기처럼 흐리게. 확장자별 색은 Git 색이 없을 때만
   const ign = !e.up && p.ignored?.has(nkey(e.name)), tc = !g && typeColorOf(e);
@@ -287,6 +296,11 @@ function drawRows(p, force) {
   const h = e > s ? (body.lastChild.getBoundingClientRect().top - body.children[1].getBoundingClientRect().top) / (e - s) : 0;
   if (h && Math.abs(h - rowH) > 0.5) { rowH = h; for (const q of visible()) q.vs = null; drawRows(p, true); }
 }
+// 커서 줄이 화면에 보이는지
+function curShown(p) {
+  const wrap = $('.wrap', p.el), top = p.cur * rowH, headH = $('thead', p.el).offsetHeight;
+  return top + rowH > wrap.scrollTop && top < wrap.scrollTop + wrap.clientHeight - headH;
+}
 // 커서 줄이 보이게 스크롤한다 (그려지지 않은 줄일 수 있으므로 위치를 계산한다)
 function revealRow(p, i) {
   const wrap = $('.wrap', p.el), headH = $('thead', p.el).offsetHeight;
@@ -296,7 +310,8 @@ function revealRow(p, i) {
   drawRows(p);
 }
 
-function render(p) {
+// keep: 커서로 스크롤하지 않는다 (사용자가 누른 것이 아니라 저절로 다시 그릴 때)
+function render(p, keep) {
   if (!p.el || !p.data) return;
   drawRows(p, true);
   const vis = p.data.entries.filter(shown), nd = vis.filter(e => e.isDir).length, off = p.data.entries.length - vis.length;
@@ -304,27 +319,32 @@ function render(p) {
   $('.count', p.el).textContent = (p.filter ? `필터 '${p.filter}' · ${shownN}개 일치 / ` : '')
     + `폴더 ${nd}개 · 파일 ${vis.length - nd}개` + (off ? ` · 숨긴 항목 ${off}개` : '');
   showDisk(p);
-  paint(p);
+  paint(p, keep);
 }
 
 // 커서·표시만 바뀔 때는 줄을 다시 만들지 않고 강조만 바꾼다.
 // 줄을 다시 만들면 더블클릭의 두 클릭이 서로 다른 요소에 떨어져 더블클릭이 인식되지 않는다
-function paint(p) {
+function paint(p, keep) {
   if (!p.el || !p.data) return;
   if (p.items[p.cur]?.hdr) p.cur = skipHdr(p, p.cur);
-  revealRow(p, p.cur);
+  if (!keep) revealRow(p, p.cur);
   for (const tr of $('tbody', p.el).children) {
     if (!tr.classList.contains('row')) continue;
     const i = +tr.dataset.i;
     tr.classList.toggle('cur', i === p.cur);
     tr.classList.toggle('mark', p.marked.has(i));
   }
-  // 표시한 항목의 크기 합계 (폴더는 크기를 계산한 경우만 더한다)
-  const its = [...p.marked].map(i => p.items[i]).filter(Boolean);
-  const sz = its.reduce((s, e) => s + (e.isDir ? (e.sized ? e.size : 0) : e.size), 0);
-  $('.marked', p.el).textContent = its.length ? `${its.length}개 표시됨 · ${fmtBytes(sz)}${its.some(e => e.isDir && !e.sized) ? ' + 폴더' : ''}` : '';
+  showMarked(p);
   sendState();
   if (p.i === active) { schedulePreview(); updateQuickLook(p); }
+}
+// 표시한 항목의 크기 합계 (폴더는 크기를 계산한 경우만 더한다). 폴더를 열지 못했으면 그 까닭
+function showMarked(p) {
+  const el = $('.marked', p.el);
+  if (p.error) { el.innerHTML = `<span class="err">⚠ ${esc(p.error)}</span>`; return; }
+  const its = [...p.marked].map(i => p.items[i]).filter(Boolean);
+  const sz = its.reduce((s, e) => s + (e.isDir ? (e.sized ? e.size : 0) : e.size), 0);
+  el.textContent = its.length ? `${its.length}개 표시됨 · ${fmtBytes(sz)}${its.some(e => e.isDir && !e.sized) ? ' + 폴더' : ''}` : '';
 }
 
 // ---------------------------------------------------------------- 열
@@ -445,7 +465,7 @@ function wireHead(p) {
   });
 }
 
-function move(p, i) { p.cur = skipHdr(p, i, i < p.cur ? -1 : 1); paint(p); }
+function move(p, i) { p.error = null; p.cur = skipHdr(p, i, i < p.cur ? -1 : 1); paint(p); }
 function toggleMark(p, i) { const e = p.items[i]; if (e && !e.up && !e.hdr) p.marked.has(i) ? p.marked.delete(i) : p.marked.add(i); }
 // 정렬은 폴더마다 기억한다 (Finder). 기억이 없는 폴더는 이름순
 function sortBy(p, k, asc) {
@@ -457,15 +477,24 @@ function sortBy(p, k, asc) {
 }
 
 // noFocus: 목록에 포커스를 주지 않는다 (사이드바 트리에서 고른 경우. 웹뷰가 포커스를 가져가면 키 입력이 목록으로 온다)
-function go(p, path, focusName, noFocus) { if (p.renaming) p.renaming.blur(); vscode.postMessage({ type: 'list', pane: p.i, path, focusName, noFocus }); }
+// done: 목록을 받은 뒤 할 일 (탭·이동 기록은 열린 뒤에 옮긴다), auto: 보던 폴더 새로 고침, pos·to: 옮겨 갈 기록 번호·탭
+// more: 확장에 함께 보낼 것 { typed, base, fallback } (extension.js 의 sendList)
+let reqSeq = 0;
+function go(p, path, focusName, noFocus, { done, auto, pos, to, ...more } = {}) {
+  if (p.renaming) p.renaming.blur();
+  // 요청마다 번호를 붙여, 느린 폴더의 늦은 응답이 나중에 연 폴더를 덮지 않게 한다
+  Object.assign(p, { req: ++reqSeq, nav: !auto, done, pos, to, focusName });
+  vscode.postMessage({ type: 'list', pane: p.i, req: p.req, path, focusName, noFocus, ...more });
+}
 function goUp(p) { if (p.data?.parent) go(p, p.data.parent, p.data.path); }
 // noFocus: 다른 프로그램이 파일을 바꿔 저절로 새로 고칠 때. 포커스를 목록으로 가져오지 않는다
 function refreshAll(focus, noFocus) {
   for (const p of visible()) {
     if (!p.data) continue;
     if (p.renaming) { p.pendingRefresh = true; continue; }
-    const name = focus && focus.pane === p.i ? focus.name : p.items[p.cur]?.name;
-    go(p, p.data.path, name, noFocus);
+    if (p.nav) { p.missed = true; continue; }        // 다른 폴더를 여는 중이면 그것을 취소하지 않는다
+    // 커서를 둘 이름은 정해 준 경우만 보낸다. 응답을 기다리는 동안 커서를 옮겼을 수 있다
+    go(p, p.data.path, focus && focus.pane === p.i ? focus.name : p.focusName, noFocus, { auto: true, fallback: 'gone' });
   }
 }
 
@@ -473,7 +502,7 @@ function enter(p, i = p.cur) {
   const e = p.items[i];
   if (!e || e.hdr) return;
   if (e.up) return goUp(p);
-  if (e.isDir && !(platform === 'darwin' && e.name.endsWith('.app'))) return go(p, e.path);
+  if (e.isDir && !isApp(e)) return go(p, e.path);
   vscode.postMessage({ type: 'openFile', path: e.path });
 }
 
@@ -544,12 +573,14 @@ function runAction(p, action) {
   else if (action === 'selectAll') { p.items.forEach((e, i) => !e.up && !e.hdr && p.marked.add(i)); paint(p); }
   else if (FINDER_ACTIONS[action]) FINDER_ACTIONS[action](p);
   else if (action === 'editPath') editPath(p);
+  else if (action === 'refresh') { dirSizes.clear(); vscode.postMessage({ type: 'drives' }); refreshAll(); }
   else if (runExtra(p, action)) { /* 뒤로·탭·필터·미리보기 (extra.js) */ }
   else { sendState(true); vscode.postMessage({ type: 'action', name: action }); }
 }
 
 let typed = '', typedAt = 0, altUsed = false;
 function onKey(p, e) {
+  if (composing(e)) return;
   if (ql && e.key === 'Escape') { closeQuickLook(); e.preventDefault(); e.stopPropagation(); return; }
   const action = keymap.get(sig(e.ctrlKey, e.altKey, e.shiftKey, e.metaKey, keyName(e)));
   if (action) {
@@ -580,7 +611,7 @@ function onKey(p, e) {
     const n = p.items.length, start = typed.length === 1 ? p.cur + 1 : p.cur;
     for (let j = 0; j < n; j++) {
       const idx = (start + j) % n;
-      if (!p.items[idx].up && p.items[idx].name.toLowerCase().startsWith(typed)) { move(p, idx); break; }
+      if (!p.items[idx].up && nfc(p.items[idx].name).toLowerCase().startsWith(nfc(typed))) { move(p, idx); break; }
     }
   } else return;
   e.preventDefault();
@@ -622,11 +653,16 @@ window.addEventListener('message', ({ data: m }) => {
     buildPanes();
     wirePreview();
     setPreviewOpen(ui.preview.open);
-    go(panes[0], m.paths[0], m.focus, m.noFocus);   // focus: '편집 중인 파일 위치'로 열었을 때
+    go(panes[0], m.paths[0], m.focus, m.noFocus, { fallback: 'any' });   // focus: '편집 중인 파일 위치'로 열었을 때
   } else if (m.type === 'list') {
-    const p = panes[m.pane];
-    const prev = p.data && p.data.path;
-    const same = prev && prev.toLowerCase() === m.path.toLowerCase();
+    const p = panes[m.pane], { nav, done } = p;
+    if (m.req !== p.req) return;
+    const same = !!p.data && samePath(p.data.path, m.path);
+    // 같은 폴더를 다시 읽었으면 스크롤을 그대로 둔다. 커서가 보이던 참이면 커서를 따라간다
+    const keep = same && !m.focusName && p.el && !curShown(p);
+    p.nav = p.missed = false;
+    p.done = p.focusName = null;
+    if (nav) p.error = null;
     p.data = m;
     p.git = m.git || null;
     if (!same) {
@@ -635,15 +671,15 @@ window.addEventListener('message', ({ data: m }) => {
       p.sortKey = m.sort?.k || 'name'; p.asc = m.sort ? !!m.sort.asc : true;
     }
     // 다른 폴더로 갔거나, 뒤로·탭 전환처럼 같은 폴더를 다시 연 경우에도 기록·탭을 맞춘다
-    if (!same || p.histNav) onNavigated(p, m.path);
+    done?.();
+    if (!same || done) onNavigated(p, m.path);
     if (!p.el) return;
     // 상위 폴더로 올라가면 방금 있던 폴더에 커서를 둔다 (Mdir 동작)
     if (!same) p.cur = 0;
     rebuild(p, m.focusName || (same ? undefined : ''));
     renderCrumbs(p);
-    const drive = [...$('#drive').options].find(o => m.path.toLowerCase().startsWith(o.value.toLowerCase()) && o.value !== '/');
-    if (p.i === active && drive) $('#drive').value = drive.value;
-    render(p);
+    syncDrive();
+    render(p, keep);
     updateNavButtons(p);
     if (p.i === active && !m.noFocus && !document.activeElement?.closest('input, .popup')) focusPane();
   } else if (m.type === 'keys') {
@@ -677,7 +713,7 @@ window.addEventListener('message', ({ data: m }) => {
     }
   } else if (m.type === 'iconTheme') {
     setIconTheme(m.theme);
-    for (const p of visible()) render(p);
+    for (const p of visible()) render(p, true);
   } else if (m.type === 'look') {
     applyLook(m);
     for (const p of visible()) fitCrumbs(p);
@@ -687,15 +723,26 @@ window.addEventListener('message', ({ data: m }) => {
     onSubdirs(m);
   } else if (m.type === 'dirSize') {
     onDirSize(m);
+  } else if (m.type === 'dirSizesDone') {
+    for (const p of visible()) if (p.data && p.sortKey === 'size') { rebuild(p); render(p); }
+  } else if (m.type === 'drives') {
+    setDrives(m.drives);
+  } else if (m.type === 'dropAck') {
+    dropAcks.get(m.id)?.(m.say);
   } else if (m.type === 'preview') {
     onPreview(m);
   } else if (m.type === 'git') {
     const p = panes[m.pane];
-    if (p.data && samePath(p.data.path, m.path)) { p.git = m.git; render(p); }
+    if (p.data && samePath(p.data.path, m.path)) { p.git = m.git; render(p, true); }
   } else if (m.type === 'error') {
-    const p = panes[m.pane];
-    p.histNav = false;
-    if (p.el) $('.marked', p.el).innerHTML = `<span class="err">⚠ ${esc(m.message)}</span>`;
+    const p = panes[m.pane], { missed } = p;
+    if (m.req !== p.req) return;
+    p.nav = p.missed = false;
+    p.done = p.focusName = null;
+    p.error = m.message;
+    if (p.el) showMarked(p);
+    syncDrive();
+    if (missed) refreshAll(undefined, true);
   }
 });
 

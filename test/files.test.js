@@ -164,11 +164,3 @@ test('암호가 걸린 압축 파일은 기다리지 않고 알림', { timeout: 
   await assert.rejects(ops.extract(zip, path.join(d, 'out'), yes), /암호가 걸린/);
   assert.deepEqual(fs.readdirSync(path.join(d, 'out')), []);
 });
-
-test('파일 새로 쓰기: 실패하면 있던 파일이 그대로', async () => {
-  const d = make({ f: '옛것' }), before = tree(d);
-  await patched('writeFile', async (f, p, data, o) => { await f(p, '반쯤', o); throw fail('ENOSPC'); }, () => assert.rejects(ops.writeWhole(path.join(d, 'f'), '새것'), /ENOSPC/));
-  assert.deepEqual(tree(d), before);
-  await ops.writeWhole(path.join(d, 'f'), '새것');
-  assert.deepEqual(tree(d), { f: '새것' });
-});

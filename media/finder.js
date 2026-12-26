@@ -84,6 +84,15 @@ const driveLabel = (d, disk) => d + (disk ? `  (${fmtBytes(disk.free)} 남음)` 
 function setDrives(list) {
   $('#drive').innerHTML = list.map(d => (typeof d === 'string' ? { path: d } : d))
     .map(d => `<option value="${esc(d.path)}">${esc(driveLabel(d.path, d.disk))}</option>`).join('');
+  syncDrive();
+}
+// 보고 있는 폴더가 든 드라이브를 고른다. 목록에 없는 곳(네트워크 경로 등)이면 비운다
+function syncDrive() {
+  const p = panes[active], sel = $('#drive');
+  if (!p.data) return;
+  const path = nkey(p.data.path), holds = o => { const d = nkey(o.value); return path === d || path.startsWith(d.endsWith(sep) ? d : d + sep); };
+  sel.selectedIndex = [...sel.options].filter(holds).sort((a, b) => b.value.length - a.value.length)[0]?.index ?? -1;
+  showDisk(p);
 }
 function showDisk(p) {
   const el = p.el && $('.disk', p.el), d = p.data?.disk;
@@ -128,7 +137,8 @@ function inlineRename(p, path) {
     if (document.activeElement === input || document.activeElement === document.body) focusPane();
   };
   input.addEventListener('keydown', ev => {
-    if (ev.key === 'Enter') { finish(true); focusPane(); ev.preventDefault(); }
+    if (composing(ev)) { /* 글자를 조합하는 중 */ }
+    else if (ev.key === 'Enter') { finish(true); focusPane(); ev.preventDefault(); }
     else if (ev.key === 'Escape') { finish(false); focusPane(); ev.preventDefault(); }
     ev.stopPropagation();
   });
@@ -159,6 +169,7 @@ function closeQuickLook() {
   ql = null;
   const box = $('#ql');
   box.hidden = true;
+  stopPdf($('.qlbox', box));
   $('.qlbox', box).innerHTML = '';      // 영상·소리를 멈춘다
   focusPane();
 }
@@ -245,20 +256,20 @@ function wireComplete(p) {
       document.body.appendChild(box);
     }
     const r = $('.addr', p.el).getBoundingClientRect();
-    box.style.left = r.left + 'px';
     box.style.top = r.bottom + 2 + 'px';
     box.style.minWidth = Math.min(r.width, 420) + 'px';
     box.style.maxHeight = Math.max(120, innerHeight - r.bottom - 12) + 'px';
     box.innerHTML = items.map((x, i) => `<div class="pitem${i === sel ? ' sel' : ''}" data-i="${i}">${iconHtml(x.split(sep).pop(), true, false)}<span>${esc(x.split(sep).pop())}</span></div>`).join('');
+    box.style.left = Math.max(4, Math.min(r.left, innerWidth - box.offsetWidth - 4)) + 'px';
     box.querySelector('.sel')?.scrollIntoView({ block: 'nearest' });
   };
   const update = async () => {
     const v = input.value, k = Math.max(v.lastIndexOf(sep), platform === 'win32' ? v.lastIndexOf('/') : -1);
     if (k < 0) return close();
-    const dir = v.slice(0, k + 1), pre = v.slice(k + 1).toLowerCase(), id = ++req;
-    const dirs = (await subdirs(dir)).filter(shown);
+    const dir = v.slice(0, k + 1), pre = nfc(v.slice(k + 1)).toLowerCase(), id = ++req;
+    const dirs = (await subdirs(dir, p.data?.path)).filter(shown);
     if (id !== req || document.activeElement !== input) return;
-    items = dirs.map(d => d.name).filter(n => n.toLowerCase().startsWith(pre)).slice(0, 100).map(n => dir + n);
+    items = dirs.map(d => d.name).filter(n => nfc(n).toLowerCase().startsWith(pre)).slice(0, 100).map(n => dir + n);
     if (!items.length || (items.length === 1 && samePath(items[0], v))) return close();
     sel = -1;
     show();
@@ -266,7 +277,7 @@ function wireComplete(p) {
   input.addEventListener('input', update);
   // nav.js 의 Enter(이동)보다 먼저 받도록 캡처 단계에서 듣는다
   input.addEventListener('keydown', e => {
-    if (!box) return;
+    if (!box || composing(e)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       // -1 은 아무것도 고르지 않은 상태 (입력한 그대로)
       sel = e.key === 'ArrowDown' ? (sel + 1 >= items.length ? -1 : sel + 1) : (sel <= -1 ? items.length - 1 : sel - 1);

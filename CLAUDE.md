@@ -38,7 +38,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 - 문법 검사: `for f in extension.js lib/*.js media/*.js; do node --check $f; done`
 - 불편한 점 보내기: `npm test` (가짜 서버. 실제 GitHub에는 연결하지 않음)
 - 막힌 네트워크 서버 안내: 역시 `npm test`(`test/unc.test.js`, 가짜 `vscode`와 `fs`)
-- 복사·이동·압축·이름 바꾸기가 실패하거나 취소돼도 파일을 잃지 않는지: 역시 `npm test`(`test/files.test.js`는 진짜 폴더, `test/commands.test.js`는 명령까지). 덮어쓰는 기능을 새로 만들 때는 `lib/fsops.js`의 `transfer`·`writeWhole`·`renameAll`을 거치고 여기에 시험을 더함
+- 복사·이동·압축·이름 바꾸기가 실패하거나 취소돼도 파일을 잃지 않는지: 역시 `npm test`(`test/files.test.js`는 진짜 폴더, `test/commands.test.js`는 명령까지). 덮어쓰는 기능을 새로 만들 때는 `lib/fsops.js`의 `transfer`·`compress`·`renameAll`을 거치고 여기에 시험을 더함
 - 목록을 다시 늘어놓아도 표시가 같은 파일에 남는지: 역시 `npm test`(`test/webview.test.js`, 화면 없는 Chrome·Edge)
 - 이름이 명령으로 실행되지 않는지: 역시 `npm test`(`test/shell.test.js`). 있는 셸을 진짜로 띄우며, Windows에서는 `ELECTRON_RUN_AS_NODE=1`로 `Code.exe test\shell.test.js`를 돌려도 됨
 - 확장 쪽 동작은 `vscode` 모듈을 가짜 객체로 바꾼 `test/host.js`로 `extension.js`를 불러와 시험함

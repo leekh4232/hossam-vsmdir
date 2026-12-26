@@ -3,18 +3,18 @@
 // ---------------------------------------------------------------- 하위 폴더 요청
 const pendingDirs = new Map();
 let dirReq = 0;
-function subdirs(path) {
+// base: path 가 사용자가 치고 있는 경로일 때 기준이 되는 폴더
+function subdirs(path, base) {
   return new Promise(res => {
     const id = ++dirReq;
     pendingDirs.set(id, res);
-    vscode.postMessage({ type: 'subdirs', id, path });
+    vscode.postMessage({ type: 'subdirs', id, path, base });
   });
 }
 function onSubdirs(m) {
   const r = pendingDirs.get(m.id);
   if (r) { pendingDirs.delete(m.id); r(m.dirs || []); }
 }
-const samePath = (a, b) => (platform === 'linux' ? a === b : a.toLowerCase() === b.toLowerCase());
 
 // ---------------------------------------------------------------- 드롭다운 (경로 표시줄용)
 let popup = null;
@@ -144,7 +144,8 @@ function wireCrumbs(p) {
     fitCrumbs(p);
   });
   input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { go(p, input.value.trim()); focusPane(); }
+    if (composing(e)) { /* 글자를 조합하는 중 */ }
+    else if (e.key === 'Enter') { if (input.value.trim()) go(p, input.value, undefined, false, { typed: true, base: p.data?.path }); focusPane(); }
     else if (e.key === 'Escape') focusPane();
     e.stopPropagation();
   });
@@ -177,7 +178,7 @@ function dropTarget(p, e) {
   const row = e.target.closest('tr.row');
   if (row) {
     const it = p.items[+row.dataset.i];
-    if (it?.isDir) return { el: row, path: it.path };
+    if (it?.isDir && !isApp(it)) return { el: row, path: it.path };
   }
   if (e.target.closest('.wrap') && p.data) return { el: $('.wrap', p.el), path: p.data.path };
   return null;
@@ -196,7 +197,7 @@ function wireDnd(p) {
     e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData(DND, JSON.stringify(dragPaths));
     e.dataTransfer.setData('text/plain', dragPaths.join('\n'));
-    e.dataTransfer.setData('text/uri-list', dragPaths.map(x => 'file:///' + x.replace(/\\/g, '/').replace(/^\//, '').split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:')).join('\r\n'));
+    e.dataTransfer.setData('text/uri-list', dragPaths.map(pathToFileUri).join('\r\n'));
   });
   body.addEventListener('dragend', () => { dragPaths = null; setDropEl(null); });
 
@@ -226,38 +227,62 @@ function wireDnd(p) {
     if (own) return vscode.postMessage({ type: 'drop', paths: JSON.parse(own), dest: t.path, mode });
     const uris = e.dataTransfer.getData('text/uri-list').split(/\r?\n/).filter(u => u.startsWith('file:'));
     if (uris.length) return vscode.postMessage({ type: 'drop', paths: uris.map(fileUriToPath), dest: t.path, mode });
-    const files = await readDropped(e.dataTransfer);
-    if (files.length) vscode.postMessage({ type: 'dropData', files, dest: t.path });
+    await sendDropped(e.dataTransfer, t.path);
   });
 }
 const copyKey = e => (platform === 'darwin' ? e.altKey : e.ctrlKey);
 const moveKey = e => (platform === 'darwin' ? e.metaKey : e.shiftKey);
 
+// 네트워크 경로(\\서버\공유)는 file://서버/공유 로 적는다
+function pathToFileUri(p) {
+  const s = platform === 'win32' ? p.replace(/\\/g, '/') : p;
+  return 'file:' + (s.startsWith('//') ? '' : s.startsWith('/') ? '//' : '///') + s.split('/').map(encodeURIComponent).join('/').replace(/^([A-Za-z])%3A/, '$1:');
+}
 function fileUriToPath(u) {
-  let s = decodeURIComponent(new URL(u).pathname);
-  if (platform === 'win32') s = s.replace(/^\/([A-Za-z]:)/, '$1').replace(/\//g, '\\');
-  return s;
+  const { host, pathname } = new URL(u);
+  const s = decodeURIComponent(pathname);
+  if (platform !== 'win32') return s;
+  return ((host ? '//' + host : '') + s.replace(/^\/([A-Za-z]:)/, '$1')).replace(/\//g, '\\');
 }
 
-// 경로 없이 들어온 파일·폴더를 내용째 읽는다 (폴더는 안까지 모두)
-async function readDropped(dt) {
-  const out = [];
-  const readFile = entry => new Promise(res => entry.file(res, () => res(null)));
-  const readDir = entry => new Promise(res => {
-    const r = entry.createReader(), all = [];
-    const next = () => r.readEntries(list => (list.length ? (all.push(...list), next()) : res(all)), () => res(all));
-    next();
-  });
-  const walk = async (entry, rel) => {
-    if (entry.isFile) {
-      const f = await readFile(entry);
-      if (f) out.push({ rel: rel + entry.name, data: new Uint8Array(await f.arrayBuffer()) });
-    } else if (entry.isDirectory) {
-      for (const c of await readDir(entry)) await walk(c, rel + entry.name + '/');
+// 경로 없이 들어온 파일·폴더를 하나씩 확장에 보낸다 (폴더는 안까지 모두. extension.js 의 dropData 가 받는다)
+// 큰 파일을 한 번에 보내면 조용히 빠지므로 조각으로 나누고, 조각마다 확장의 답을 기다린다
+const DROP_CHUNK = 16 << 20;
+const dropAcks = new Map();
+let dropSeq = 0;
+async function sendDropped(dt, dest) {
+  // 끌어온 항목은 놓은 바로 그때만 꺼낼 수 있다. 첫 await 전에 모두 꺼낸다
+  const entries = [...dt.items].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean), files = [...dt.files];
+  if (!entries.length && !files.length) return;
+  const id = ++dropSeq;
+  const post = m => vscode.postMessage({ type: 'dropData', id, dest, ...m });
+  const ask = m => new Promise(res => { dropAcks.set(id, res); post(m); });
+  const sendFile = async (rel, f) => {
+    for (let at = 0; ; at += DROP_CHUNK) {
+      let data;
+      try { data = new Uint8Array(await f.slice(at, at + DROP_CHUNK).arrayBuffer()); } catch { return ask({ step: 'fail', rel }); }
+      const last = at + DROP_CHUNK >= f.size, say = await ask({ step: 'data', rel, first: at === 0, last, data });
+      if (last || say !== 'next') return say;
     }
   };
-  const entries = [...dt.items].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
-  if (entries.length) for (const en of entries) await walk(en, '');
-  else for (const f of dt.files) out.push({ rel: f.name, data: new Uint8Array(await f.arrayBuffer()) });
-  return out;
+  // 'stop' 을 돌려주면 모두 그만둔다
+  const walk = async (entry, dir) => {
+    const rel = dir + entry.name;
+    if (entry.isFile) {
+      const f = await new Promise(res => entry.file(res, () => res(null)));
+      return f ? sendFile(rel, f) : ask({ step: 'fail', rel });
+    }
+    if (await ask({ step: 'dir', rel }) !== 'next') return 'skip';
+    const reader = entry.createReader();
+    for (;;) {
+      const list = await new Promise(res => reader.readEntries(res, () => res(null)));
+      if (!list) return ask({ step: 'fail', rel });
+      if (!list.length) return 'next';
+      for (const c of list) if (await walk(c, rel + '/') === 'stop') return 'stop';
+    }
+  };
+  if (entries.length) { for (const e of entries) if (await walk(e, '') === 'stop') break; }
+  else for (const f of files) if (await sendFile(f.name, f) === 'stop') break;
+  dropAcks.delete(id);
+  post({ step: 'end' });
 }

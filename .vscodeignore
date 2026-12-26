@@ -11,6 +11,7 @@ test/**
 docs/**
 media/readme/**
 CLAUDE.md
+AGENTS.md
 **/*.log
 *.vsix
 HISTORY.md

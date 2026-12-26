@@ -89,7 +89,7 @@ const post = d => window.dispatchEvent(new MessageEvent('message', { data: d }))
 function reply(m) {
   if (m.type === 'ready') post({ type: 'init', keys: DATA.keys, paths: [DATA.DIR], tabs: [], drives: [{ path: 'C:\\\\', disk: { free: 182.4e9, total: 511.9e9 } }, { path: 'D:\\\\', disk: { free: 731.2e9, total: 1000.2e9 } }], sep: '\\\\', platform: 'win32',
     showHidden: false, showSystem: false, look: { grid: false, fonts: {}, fkeyBar: true, typeColors: true, fkeys: DATA.fkeys }, iconTheme: null, columns: null, focus: 'README.md' });
-  else if (m.type === 'list') post({ type: 'list', pane: 0, path: m.path, parent: 'C:\\\\Projects', entries: DATA.entries, git: DATA.gitMap, focusName: m.focusName, disk: { free: 182.4e9, total: 511.9e9 } });
+  else if (m.type === 'list') post({ type: 'list', pane: 0, req: m.req, path: m.path, parent: 'C:\\\\Projects', entries: DATA.entries, git: DATA.gitMap, focusName: m.focusName, disk: { free: 182.4e9, total: 511.9e9 } });
   else if (m.type === 'preview') post({ type: 'preview', id: m.id, name: 'README.md', path: m.path, size: 12390, mtime: DATA.T, isDir: false, kind: 'text', text: DATA.readme });
 }
 </script></head><body>

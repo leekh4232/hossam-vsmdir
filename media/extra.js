@@ -1,8 +1,6 @@
 // VSMdir 웹뷰: 이동 기록(뒤로·앞으로), 탭, 목록 필터, 미리보기, 폴더 크기, Git 표시
 // main.js·nav.js 의 전역(panes, go, render, samePath, ui …)을 쓴다
 
-const nkey = n => (platform === 'linux' ? n : n.toLowerCase());
-
 // ---------------------------------------------------------------- 탭과 이동 기록
 // 탭마다 경로와 이동 기록을 따로 가진다
 const newTabObj = path => ({ path, hist: [path], hpos: 0, name: null });
@@ -20,8 +18,7 @@ function initTabs(p, saved, start) {
 function onNavigated(p, newPath) {
   if (!p.tabs.length) p.tabs = [newTabObj(newPath)];
   const t = tabOf(p);
-  if (p.histNav) p.histNav = false;
-  else if (!t.hist[t.hpos] || !samePath(t.hist[t.hpos], newPath)) {
+  if (!t.hist[t.hpos] || !samePath(t.hist[t.hpos], newPath)) {
     t.hist = t.hist.slice(0, t.hpos + 1);
     t.hist.push(newPath);
     if (t.hist.length > 50) t.hist.shift();
@@ -29,23 +26,17 @@ function onNavigated(p, newPath) {
   }
   t.path = newPath;
   // 다른 폴더로 가면 필터는 푼다
-  if (p.filter) { p.filter = ''; const f = p.el && $('.filter', p.el); if (f) f.value = ''; }
+  if (p.filter) { p.filter = ''; const f = p.el && $('.filter', p.el); if (f) { f.value = ''; showFilter(p); } }
   renderTabs(p);
   updateNavButtons(p);
 }
 
-function back(p) {
-  const t = tabOf(p);
-  if (t.hpos <= 0) return;
-  t.hpos--; p.histNav = true;
-  go(p, t.hist[t.hpos], t.hist[t.hpos + 1]);
+// 기록과 탭은 폴더가 열린 뒤(done)에 옮긴다. 열지 못하면 그대로 남는다. 여는 중에 또 누르면 옮겨 갈 자리에서 이어 간다
+function goHist(p, step) {
+  const t = tabOf(p), pos = (p.nav && p.pos != null ? p.pos : t.hpos) + step;
+  if (t.hist[pos]) go(p, t.hist[pos], step < 0 ? t.hist[pos + 1] : undefined, false, { pos, done: () => { t.hpos = pos; } });
 }
-function forward(p) {
-  const t = tabOf(p);
-  if (t.hpos >= t.hist.length - 1) return;
-  t.hpos++; p.histNav = true;
-  go(p, t.hist[t.hpos]);
-}
+const back = p => goHist(p, -1), forward = p => goHist(p, 1);
 function updateNavButtons(p) {
   if (!p.el || !p.tabs.length) return;
   const t = tabOf(p);
@@ -54,29 +45,32 @@ function updateNavButtons(p) {
   $('.btn-up', p.el).disabled = !p.data?.parent;
 }
 
+// 탭 t 로 옮긴다. 그 폴더가 없어졌으면 상위 폴더를 연다. before: 옮기기 직전에 할 일
+function openTab(p, t, before) {
+  go(p, t.path, t.name, false, { to: t, fallback: 'any', done: () => {
+    tabOf(p).name = p.items[p.cur]?.name;
+    before?.();
+    p.tab = Math.max(0, p.tabs.indexOf(t));
+  } });
+}
 function newTab(p, path = p.data?.path) {
   if (!path) return;
-  tabOf(p).name = p.items[p.cur]?.name;
-  p.tabs.push(newTabObj(path));
-  p.tab = p.tabs.length - 1;
-  p.histNav = true;
-  go(p, path);
-  renderTabs(p);
+  const t = newTabObj(path);
+  openTab(p, t, () => p.tabs.push(t));
 }
 function switchTab(p, k) {
-  if (k === p.tab || !p.tabs[k]) return;
-  tabOf(p).name = p.items[p.cur]?.name;
-  p.tab = k;
-  p.histNav = true;
-  go(p, tabOf(p).path, tabOf(p).name);
-  renderTabs(p);
+  if (k !== p.tab && p.tabs[k]) openTab(p, p.tabs[k]);
+}
+function stepTab(p, step) {
+  const n = p.tabs.length, at = p.nav && p.to ? Math.max(0, p.tabs.indexOf(p.to)) : p.tab;
+  switchTab(p, (at + step + n) % n);
 }
 function closeTab(p, k = p.tab) {
-  if (p.tabs.length < 2) return;
-  p.tabs.splice(k, 1);
-  if (p.tab > k || p.tab >= p.tabs.length) p.tab--;      // 지금 탭을 닫으면 오른쪽(없으면 왼쪽) 탭으로
-  p.histNav = true;
-  go(p, tabOf(p).path, tabOf(p).name);
+  const t = p.tabs[k], cur = tabOf(p);
+  if (!t || p.tabs.length < 2) return;
+  const cut = () => { p.tabs = p.tabs.filter(x => x !== t); p.tab = Math.max(0, p.tabs.indexOf(cur)); };
+  if (t === cur) return openTab(p, p.tabs[k + 1] || p.tabs[k - 1], cut);      // 지금 탭을 닫으면 오른쪽(없으면 왼쪽) 탭으로
+  cut();
   renderTabs(p);
 }
 // 탭이 하나뿐이면 탭 줄을 숨긴다
@@ -95,8 +89,9 @@ function renderTabs(p) {
 // ---------------------------------------------------------------- 필터
 // 글자를 치면 그 글자가 들어간 항목만, * ? 를 쓰면 이름 전체가 그 꼴인 항목만 보인다
 function matchFilter(p, name) {
-  const f = p.filter;
+  const f = nfc(p.filter);
   if (!f) return true;
+  name = nfc(name);
   if (/[*?]/.test(f)) {
     if (p.filterRe?.src !== f) {
       const re = f.split(/([*?])/).map(x => (x === '*' ? '.*' : x === '?' ? '.' : x.replace(/[.+^${}()|[\]\\]/g, '\\$&'))).join('');
@@ -106,6 +101,8 @@ function matchFilter(p, name) {
   }
   return name.toLowerCase().includes(f.toLowerCase());
 }
+// 좁은 창에서는 필터 칸을 숨겨 두고, 쓰는 동안만 경로 표시줄 자리에 보인다
+const showFilter = (p, on) => p.el.classList.toggle('filtering', !!(on || p.filter));
 function applyFilter(p) {
   const name = p.items[p.cur]?.name;
   p.marked.clear();
@@ -125,6 +122,8 @@ function setPreviewOpen(open) {
   document.documentElement.style.setProperty('--preview-w', ui.preview.width + 'px');
   $('[data-act="togglePreview"]')?.classList.toggle('on', open);
   pvPath = null;
+  pvId++;                                 // 닫은 뒤에 온 응답은 버린다
+  stopPdf($('#preview'));
   if (open) schedulePreview();
   visible().forEach(fitCrumbs);
 }
@@ -145,6 +144,7 @@ const livePreview = m => m.id === pvId || (ql && m.id === ql.id);
 function onPreview(m) {
   if (!livePreview(m)) return;
   const box = m.id === pvId ? $('#preview') : $('#ql .qlbox');
+  stopPdf(box);
   const head = `<div class="pvhead">${iconHtml(m.name || '', !!m.isDir, false)}<span>${esc(m.name || '')}</span></div>`;
   let body = '';
   if (m.kind === 'image') body = `<div class="pvimg"><img src="${esc(m.uri)}" alt=""></div>`;
@@ -164,6 +164,8 @@ function onPreview(m) {
 // PDF: pdf.js(media/pdfjs, npm run vendor 로 복사)를 처음 쓸 때 불러와 앞쪽 몇 쪽을 그린다
 let pdfBase = '', pdfLib = null;
 const PDF_PAGES = 10;
+const pdfTasks = new Map();              // 미리보기 칸 → 읽고 있는 PDF. 다른 파일로 넘어가면 그만 읽는다
+function stopPdf(box) { pdfTasks.get(box)?.destroy(); pdfTasks.delete(box); }
 async function renderPdf(m, box) {
   const host = $('.pvpdf', box), meta = $('.pvmeta', box);
   try {
@@ -173,10 +175,12 @@ async function renderPdf(m, box) {
       pdfLib = await import(pdfBase + '/pdf.min.mjs');
       pdfLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
     }
+    if (!livePreview(m)) return;
     const task = pdfLib.getDocument({
       url: m.uri, isEvalSupported: false, disableRange: true, disableStream: true, useWorkerFetch: false,
       cMapUrl: pdfBase + '/cmaps/', cMapPacked: true, standardFontDataUrl: pdfBase + '/standard_fonts/', wasmUrl: pdfBase + '/wasm/',
     });
+    pdfTasks.set(box, task);
     const doc = await task.promise;
     try {
       const n = Math.min(doc.numPages, PDF_PAGES);
@@ -231,9 +235,9 @@ const gitOf = (p, e) => (p.git && !e.up ? p.git[nkey(e.name)] : null);
 // ---------------------------------------------------------------- 연결
 const EXTRA_ACTIONS = {
   back, forward, newTab: p => newTab(p), closeTab: p => closeTab(p),
-  nextTab: p => switchTab(p, (p.tab + 1) % p.tabs.length), prevTab: p => switchTab(p, (p.tab - 1 + p.tabs.length) % p.tabs.length),
+  nextTab: p => stepTab(p, 1), prevTab: p => stepTab(p, -1),
   openInNewTab: p => { const e = p.items[p.cur]; newTab(p, e && e.isDir && !e.up ? e.path : p.data?.path); },
-  filter: p => { const f = $('.filter', p.el); f.focus(); f.select(); },
+  filter: p => { const f = $('.filter', p.el); showFilter(p, true); f.focus(); f.select(); },
   togglePreview: () => setPreviewOpen(!ui.preview.open),
 };
 function runExtra(p, action) {
@@ -267,10 +271,11 @@ function wireExtra(p) {
   // 필터 입력칸
   const f = $('.filter', el);
   f.addEventListener('focus', () => { setActive(p.i); vscode.postMessage({ type: 'inputFocus', value: true }); });
-  f.addEventListener('blur', () => vscode.postMessage({ type: 'inputFocus', value: false }));
+  f.addEventListener('blur', () => { showFilter(p); vscode.postMessage({ type: 'inputFocus', value: false }); });
   f.addEventListener('input', () => { p.filter = f.value.trim(); applyFilter(p); });
   f.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { f.value = ''; p.filter = ''; applyFilter(p); focusPane(); }
+    if (composing(e)) { /* 글자를 조합하는 중 */ }
+    else if (e.key === 'Escape') { f.value = ''; p.filter = ''; applyFilter(p); focusPane(); }
     else if (e.key === 'Enter' || e.key === 'ArrowDown') { focusPane(); e.preventDefault(); }
     e.stopPropagation();
   });
