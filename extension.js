@@ -681,7 +681,7 @@ const MENU = [
   ['nextTab', 'chevron-right', '다음 탭'], ['prevTab', 'chevron-left', '이전 탭'],
   ['filter', 'filter', '목록 필터'], ['togglePreview', 'open-preview', '미리보기 창 열기·닫기'],
   ['batchRename', 'replace-all', '일괄 이름 바꾸기'], ['folderSizes', 'database', '폴더 크기 계산'],
-  ['feedback', 'feedback', '불편한 점 보내기'],
+  ['manual', 'question', '도움말 (사용법)'], ['feedback', 'feedback', '불편한 점 보내기'],
 ];
 // 기능키 막대(Mdir 맨 아랫줄): F1~F12 마다 연결된 동작과 짧은 이름. F2~F9 사용자 명령은 vsmdir.functionKeys 의 title
 function fkeyBar() {
@@ -710,6 +710,7 @@ A.menu = async () => {
 };
 // 명령 팔레트의 '단축키·메뉴 보기': 창이 닫혀 있으면 먼저 연다
 A.help = async () => { if (!panel) await openPanel(); return A.menu(); };
+A.manual = () => vscode.env.openExternal(vscode.Uri.parse('https://hvm.hossam.kr/manual.html'));
 A.feedback = () => feedback.open();
 
 // ---------------------------------------------------------------- 웹뷰
