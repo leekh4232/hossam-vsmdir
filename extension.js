@@ -22,7 +22,8 @@ const broadcast = m => { for (const p of views.keys()) p.webview.postMessage(m);
 const status = msg => vscode.window.setStatusBarMessage('Hossam VSMdir: ' + msg, 3000);
 let clip = null;                    // { move: bool, paths: [] }
 const terminals = new Map();        // 폴더별 VSMdir 터미널
-const mcdCache = new Map();
+const mcdCache = new Map();         // 드라이브별 MCD 폴더 목록 { index, from: 맨 먼저 읽은 폴더 }
+let treePick = null;                // 사이드바 트리에서 사용자가 직접 고른 폴더. 트리의 선택은 목록을 따라 움직여서 따로 기억한다
 
 const cfg = () => vscode.workspace.getConfiguration('vsmdir');
 const pane = (i = state.active) => state.panes[i];
@@ -41,6 +42,16 @@ function selection() {
   return p.cur && !p.cur.up ? [p.cur.path] : [];
 }
 
+// 확인 창. Esc 로 닫으면 포커스가 목록으로 돌아오지 않아 직접 돌려준다 (사이드바 트리에서 부른 명령은 트리에 둔다)
+async function modal(kind, msg, detail, ...buttons) {
+  const fromList = panel?.active && !treeFile;
+  const pick = await vscode.window[`show${kind}Message`](msg, { modal: true, detail }, ...buttons);
+  if (!pick && fromList) post({ type: 'focusList' });
+  return pick;
+}
+
+// 끝난 작업의 대상은 표시를 푼다. 남겨 두면 이어서 하는 삭제가 커서의 항목이 아니라 표시한 파일에 적용된다
+const unmark = paths => broadcast({ type: 'unmark', paths });
 const refresh = focus => post({ type: 'refresh', focus });
 // noFocus: 사이드바 트리에서 고른 경우. 포커스를 목록으로 옮기지 않고 트리에 남긴다
 const go = (dir, i = state.active, focusName, noFocus) => post({ type: 'go', pane: i, path: dir, focusName, noFocus });
@@ -95,8 +106,7 @@ async function openItem(p) {
 async function pickFolder(title, extra = []) {
   const items = [...extra];
   // 사이드바 트리에서 고른 폴더를 맨 위에 둔다 (목록에서 트리로 끌어다 놓기 대신)
-  const t = trees.selection();
-  if (t && !t.isGroup) items.unshift({ label: '$(list-tree) 사이드바 트리에서 고른 폴더', description: t.path, dest: t.path });
+  if (treePick && !ops.samePath(treePick, cwd()) && fs.existsSync(treePick)) items.unshift({ label: '$(list-tree) 사이드바 트리에서 고른 폴더', description: treePick, dest: treePick });
   ext.globalState.get('qcd', []).forEach((p, i) => p && items.push({ label: `$(bookmark) QCD ${(i + 1) % 10}`, description: p, dest: p }));
   items.push({ label: '$(folder-opened) 폴더 찾아보기…', browse: true }, { label: '$(edit) 경로 직접 입력…', type: true });
   const pick = await vscode.window.showQuickPick(items, { title, placeHolder: '대상 폴더를 고르세요' });
@@ -191,7 +201,7 @@ A.delete = async () => {
   if (!s.length) return;
   if (cfg().get('confirmDelete')) {
     const what = s.length === 1 ? `'${path.basename(s[0])}'을(를)` : `${s.length}개 항목을`;
-    const ok = await vscode.window.showWarningMessage(`${what} 휴지통으로 옮길까요?`, { modal: true }, '삭제');
+    const ok = await modal('Warning', `${what} 휴지통으로 옮길까요?`, '', '삭제');
     if (ok !== '삭제') return;
   }
   for (const p of s) {
@@ -379,7 +389,7 @@ A.props = async arg => {
       `액세스한 날짜: ${fmt(st.atimeMs)}`,
       `특성: ${attrs.map(a => names[a] || a).join(', ') || '없음'}`,
     ].join('\n');
-    vscode.window.showInformationMessage(path.basename(p) || p, { modal: true, detail });
+    modal('Information', path.basename(p) || p, detail);
   } catch (e) { err(e); }
 };
 
@@ -419,36 +429,55 @@ A.qcd = () => {
 };
 
 // F10 MCD: 드라이브 전체의 폴더를 훑어 이름으로 찾아 이동
+const MCD_SHOW = 200;     // 한 번에 보여 주는 폴더 수. 수만 줄을 넘기면 선택 창이 느려진다
 A.mcd = () => {
-  const here = cwd();
-  const root = path.parse(here).root;
+  const here = cwd(), home = os.homedir(), root = path.parse(here).root;
+  // 지금 폴더와 홈을 먼저 읽어, 한도에 걸려도 자주 쓰는 폴더는 빠지지 않게 한다. 지금 폴더가 홈을 품고 있으면 홈이 먼저
+  const roots = (ops.isInside(home, here) ? [home, here, root] : [here, home, root]).filter(d => ops.isInside(d, root));
   const qp = vscode.window.createQuickPick();
-  qp.title = `MCD - ${root}`;
   qp.placeholder = '폴더 이름 일부를 입력하세요';
   qp.matchOnDescription = true;
   const reload = { iconPath: new vscode.ThemeIcon('refresh'), tooltip: '폴더 목록 다시 읽기' };
   qp.buttons = [reload];
-  const src = new vscode.CancellationTokenSource();
-  let dirs = [];
-  const show = () => {
-    qp.items = dirs.map(d => ({ label: '$(folder) ' + (path.basename(d) || d), description: d, dest: d }));
-    const curItem = qp.items.find(x => ops.samePath(x.dest, here));
-    if (curItem && !qp.value) qp.activeItems = [curItem];
+  let index, src, shown;
+  const show = typed => {
+    const { total, paths } = index.search(qp.value, MCD_SHOW);
+    if (!qp.value && !paths.includes(here)) paths.unshift(here);
+    qp.title = `MCD - ${root}` + (index.cut ? ` · 폴더 ${index.size.toLocaleString()}개까지만 읽음` : '')
+      + (total > MCD_SHOW ? ` · ${total.toLocaleString()}개 중 ${MCD_SHOW}개 표시` : '');
+    const key = paths.join('\n');
+    if (key === shown) return;
+    shown = key;
+    const keep = typed ? undefined : qp.activeItems[0]?.dest || here;     // 읽는 동안 늘어난 목록으로 바꿔도 고른 줄을 지킨다
+    qp.keepScrollPosition = !typed;
+    // 걸러 내기는 index.search 가 하므로 선택 창이 다시 거르지 않게 한다
+    qp.items = paths.map(d => ({ label: '$(folder) ' + (path.basename(d) || d), description: d, dest: d, alwaysShow: true }));
+    const active = qp.items.find(x => x.dest === keep);
+    if (active) qp.activeItems = [active];
   };
   const scan = async () => {
-    dirs = [root];
+    src?.cancel();
+    const mine = src = new vscode.CancellationTokenSource();
+    index = new ops.DirIndex();
     qp.busy = true;
-    let last = 0;
-    await ops.scanDirs(root, src.token, d => { dirs.push(d); if (dirs.length - last >= 3000) { last = dirs.length; show(); } });
-    if (!src.token.isCancellationRequested) mcdCache.set(root, dirs);
+    const timer = setInterval(show, 500);
+    await ops.scanDirs(roots, mine.token, index);
+    clearInterval(timer);
+    if (mine.token.isCancellationRequested) return;
+    mcdCache.set(root, { index, from: roots[0] });
     qp.busy = false;
     show();
   };
-  qp.onDidTriggerButton(() => { mcdCache.delete(root); scan(); });
+  qp.onDidChangeValue(() => show(true));
+  qp.onDidTriggerButton(scan);
   qp.onDidAccept(() => { const it = qp.selectedItems[0]; if (it) { go(it.dest); qp.hide(); } });
-  qp.onDidHide(() => { src.cancel(); qp.dispose(); });
+  qp.onDidHide(() => { src?.cancel(); qp.dispose(); });
+  // 한도에 걸린 목록에는 지금 폴더 아래가 빠졌을 수 있다. 그때는 지금 폴더부터 다시 읽는다
+  const cached = mcdCache.get(root);
+  if (cached && (!cached.index.cut || ops.isInside(here, cached.from))) index = cached.index;
+  else scan();
+  show();
   qp.show();
-  if (mcdCache.has(root)) { dirs = mcdCache.get(root); show(); } else scan();
 };
 
 // Ctrl+I 파일 찾기
@@ -508,18 +537,19 @@ for (let n = 2; n <= 9; n++) A['fkey' + n] = () => A.fkey(n);
 
 // Ctrl+A 압축, Ctrl+M 압축 후 원본 삭제
 async function compress(removeOriginals) {
-  const s = selection(), dir = cwd();
+  const s = selection(), dir = cwd(), marked = treeFile ? [] : s;
   if (!s.length) return;
   const def = (s.length === 1 ? path.parse(s[0]).name : path.basename(dir)) + '.zip';
   const name = await vscode.window.showInputBox({ title: removeOriginals ? '압축 후 원본 삭제' : 'ZIP 파일로 압축', value: def, valueSelection: [0, def.length - 4] });
   if (!name) return;
   const out = path.join(dir, name);
-  if (fs.existsSync(out) && await vscode.window.showWarningMessage(`'${name}'이(가) 이미 있습니다. 덮어쓸까요?`, { modal: true }, '덮어쓰기') !== '덮어쓰기') return;
+  if (fs.existsSync(out) && await modal('Warning', `'${name}'이(가) 이미 있습니다. 덮어쓸까요?`, '', '덮어쓰기') !== '덮어쓰기') return;
   try {
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `압축 중: ${name}` },
       async () => { if (fs.existsSync(out)) await fs.promises.rm(out); await ops.compress(dir, s.map(p => path.basename(p)), out); });
     if (removeOriginals) for (const p of s) await vscode.workspace.fs.delete(vscode.Uri.file(p), { recursive: true, useTrash: true });
     pushUndo(removeOriginals ? '압축 후 원본 삭제' : '압축', [{ t: 'trash', path: out }], removeOriginals);
+    unmark(marked);
   } catch (e) { err(e); }
   refresh({ pane: state.active, name });
 }
@@ -530,6 +560,7 @@ A.compressMove = () => compress(true);
 A.extract = async () => {
   const c = treeFile ? { name: path.basename(treeFile), path: treeFile } : pane()?.cur;
   if (!c || c.isDir || !ops.isArchive(c.name)) { vscode.window.setStatusBarMessage('Hossam VSMdir: 압축 파일에서 사용하세요', 3000); return; }
+  const marked = treeFile ? [] : pane().marked;
   const dir = cwd(), base = path.parse(c.name).name.replace(/\.tar$/i, '');
   const dest = await pickFolder(`압축 풀기 - ${c.name}`, [
     { label: '$(folder) 여기에 풀기', description: dir, dest: dir },
@@ -539,6 +570,7 @@ A.extract = async () => {
   try {
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `압축 푸는 중: ${c.name}` }, () => ops.extract(c.path, dest));
     pushUndo('압축 풀기', [], true);
+    unmark(marked);
   } catch (e) { err(e); }
   refresh(ops.samePath(path.dirname(dest), dir) ? { pane: state.active, name: path.basename(dest) } : undefined);
 };
@@ -749,6 +781,7 @@ function activate(context) {
   // 파일을 누르면 목록에서 Enter 를 누른 것처럼 연다
   reg('vsmdir.treeOpen', n => {
     if (!n?.path) return;
+    treePick = n.isFile ? path.dirname(n.path) : n.path;
     if (n.isFile) return openItem(n.path);
     if (panel) { go(n.path, state.active, undefined, true); panel.reveal(panel.viewColumn, true); return; }
     pendingReveal = { dir: n.path, noFocus: true };
@@ -1015,8 +1048,8 @@ A.gitDiscard = async () => {
   if (!groups.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 되돌릴 변경이 없습니다', 3000);
   const files = groups.flatMap(g => g.work);
   const list = files.slice(0, 10).map(f => path.basename(f)).join(', ') + (files.length > 10 ? ` 외 ${files.length - 10}개` : '');
-  const ok = await vscode.window.showWarningMessage(`파일 ${files.length}개의 변경을 되돌릴까요?`,
-    { modal: true, detail: `${list}\n\n되돌린 변경은 복구할 수 없습니다. 아직 Git에 없는 새 파일은 삭제됩니다.` }, '변경 되돌리기');
+  const ok = await modal('Warning', `파일 ${files.length}개의 변경을 되돌릴까요?`,
+    `${list}\n\n되돌린 변경은 복구할 수 없습니다. 아직 Git에 없는 새 파일은 삭제됩니다.`, '변경 되돌리기');
   if (ok !== '변경 되돌리기') return;
   try { for (const g of groups) await g.repo.clean(g.work); } catch (e) { return err(e); }
   refresh();

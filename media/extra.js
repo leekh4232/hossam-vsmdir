@@ -168,11 +168,13 @@ async function renderPdf(m, box) {
   const host = $('.pvpdf', box), meta = $('.pvmeta', box);
   try {
     if (!pdfLib) {
+      // 워커는 웹뷰 리소스 주소를 읽지 못해 30초쯤 멈춘다. 스크립트는 blob 으로 만들어 넘기고, 글꼴 같은 자료는 화면 쪽에서 받는다(useWorkerFetch)
+      const worker = await (await fetch(pdfBase + '/pdf.worker.min.mjs')).text();
       pdfLib = await import(pdfBase + '/pdf.min.mjs');
-      pdfLib.GlobalWorkerOptions.workerSrc = pdfBase + '/pdf.worker.min.mjs';
+      pdfLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
     }
     const task = pdfLib.getDocument({
-      url: m.uri, isEvalSupported: false, disableRange: true, disableStream: true,
+      url: m.uri, isEvalSupported: false, disableRange: true, disableStream: true, useWorkerFetch: false,
       cMapUrl: pdfBase + '/cmaps/', cMapPacked: true, standardFontDataUrl: pdfBase + '/standard_fonts/', wasmUrl: pdfBase + '/wasm/',
     });
     const doc = await task.promise;

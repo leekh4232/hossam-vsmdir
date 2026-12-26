@@ -1,7 +1,7 @@
 {
   "name": "vsmdir",
   "displayName": "Hossam VSMdir",
-  "description": "Mdir 키보드 조작에 탐색기·Finder 같은 표 목록을 더한 듀얼 패널 파일 관리자. 폴더 트리·탭·미리보기·폴더 비교·Git 표시",
+  "description": "Mdir 키보드 조작에 탐색기·Finder 같은 표 목록을 더한 파일 관리자. 폴더 트리·탭·미리보기·Git 표시",
   "version": "0.7.5",
   "publisher": "leekh",
   "icon": "media/icon.png",

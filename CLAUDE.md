@@ -10,7 +10,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 | 파일 | 역할 |
 |:--|:--|
 | `extension.js` | 명령 등록, 웹뷰 패널, 사이드바 트리 연결, 파일 작업(복사·이동·삭제·이름 바꾸기·일괄 이름 바꾸기·폴더 크기), 미리보기 데이터, 끌어다 놓기, 설정 감시 |
-| `lib/fsops.js` | 목록·하위 폴더·숨김/시스템 속성(Windows는 `dir /a:h`·`/a:s`), 드라이브, OS 클립보드, 폴더 크기 |
+| `lib/fsops.js` | 목록·하위 폴더·숨김/시스템 속성(Windows는 `dir /a:h`·`/a:s`), 드라이브, OS 클립보드, 폴더 크기, MCD 폴더 목록(`DirIndex`) |
 | `lib/git.js` | 내장 `vscode.git` API로 파일별 Git 상태, 스테이징·되돌리기 대상, 비교 대상 |
 | `lib/icontheme.js` | 현재 파일 아이콘 테마 JSON을 읽어 웹뷰용 CSS 생성 |
 | `lib/tree.js` | 사이드바(활동 막대 `vsmdir-bar`)의 폴더 트리 보기 셋 `vsmdir.tree.ws`(워크스페이스)·`vsmdir.tree.fav`(즐겨찾기, 최근 폴더 묶음)·`vsmdir.tree.fs`(파일 시스템). VS Code 기본 트리(`TreeDataProvider`)라서 탐색기처럼 위아래로 놓이고 제목 줄로 접고 폄. 폴더 아래에 하위 폴더와 파일을 함께 보임(파일 마디는 `isFile`, 누르면 `openItem`). 목록 폴더 따라 펼치기(`reveal`, 펼쳐진 보기 중 `ws`→`fs`→`fav` 순서로 한 곳), 끌어다 놓기 |

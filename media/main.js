@@ -132,6 +132,8 @@ function markActive() {
   $('[data-act="toggleHidden"]')?.classList.toggle('on', showHidden);
   $('[data-act="toggleSystem"]')?.classList.toggle('on', showSystem);
 }
+// 파일 탭이나 선택 창을 닫으면 VS Code 는 웹뷰에 포커스를 돌려주지만, 목록이 아니라 body 가 받아 키가 듣지 않는다
+window.addEventListener('focus', () => { if (document.activeElement === document.body) focusPane(); });
 function focusPane() { const p = panes[active]; if (p.el) $('.wrap', p.el).focus(); }
 
 // ---------------------------------------------------------------- 목록
@@ -640,6 +642,8 @@ window.addEventListener('message', ({ data: m }) => {
     setKeys(m.keys);
   } else if (m.type === 'go') {
     go(panes[m.pane], m.path, m.focusName, m.noFocus);
+  } else if (m.type === 'unmark') {
+    for (const p of panes) { for (const i of p.marked) if (m.paths.includes(p.items[i]?.path)) p.marked.delete(i); if (p.el) paint(p); }
   } else if (m.type === 'refresh') {
     refreshAll(m.focus, m.noFocus);
   } else if (m.type === 'inlineRename') {
