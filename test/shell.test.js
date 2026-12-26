@@ -98,6 +98,23 @@ test('PowerShell에서 배치 파일을 부르는 사용자 명령에도 이름�
   clean();
 });
 
+const gitBash = path.join(process.env.ProgramFiles || '', 'Git', 'bin', 'bash.exe');
+test('Git Bash 에서 배치 파일을 실행해도 이름은 실행되지 않음', { skip: !ops.isWin || !fs.existsSync(gitBash) }, () => {
+  const out = path.join(root, 'gitbash.txt'), usable = dirs.filter(d => /^[\x20-\x7e]+$/.test(d));
+  const lines = usable.map((d, i) => {
+    const f = path.join(d, 'g&it %x%.cmd');
+    fs.writeFileSync(f, `@>>"%OUT%" echo ${i}`);
+    return S.scriptCommand('posix', f);
+  });
+  const r = feed([gitBash, []], lines, { OUT: out });
+  assert.deepEqual(fs.readFileSync(out, 'utf8').trim().split(/\s+/).map(Number), usable.map((d, i) => i), r.stderr);
+  clean();
+  for (const c of ['./t.cmd %F', '"/c/빈 칸/t.bat" "%F"', 'cmd //c %F']) {
+    assert.throws(() => S.expandVars('posix', c, { F: ['a&mkdir,HACKED'], N: [], D: [], S: [] }), /Git Bash/);
+    S.expandVars('posix', c, { F: ['R&D 자료'], N: [], D: [], S: [] });
+  }
+});
+
 test('명령에 쓴 이름은 다시 바꾸지 않고, 평범한 %N 은 따옴표 없이 넣음', () => {
   const v = { F: ['/a/%N'], N: ['a.txt'], D: ['/a'], S: ['/a/1', '/a/2'] };
   assert.equal(S.expandVars('posix', 'cp %F %N.bak; ls %S', v), "cp '/a/%N' a.txt.bak; ls '/a/1' '/a/2'");

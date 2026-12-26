@@ -17,17 +17,9 @@ if (!fs.existsSync(path.join(media, 'codicons', 'codicon.css'))) {
   console.error('media/codicons 가 없습니다. 먼저 npm run vendor 를 실행하세요.');
   process.exit(1);
 }
-const { MDIR } = createRequire(import.meta.url)(path.join(root, 'lib', 'keypresets.js'));
-
-function findBrowser() {
-  const cands = process.platform === 'darwin'
-    ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', '/Applications/Chromium.app/Contents/MacOS/Chromium']
-    : process.platform === 'win32'
-      ? [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean).flatMap(b => [
-        path.join(b, 'Google', 'Chrome', 'Application', 'chrome.exe'), path.join(b, 'Microsoft', 'Edge', 'Application', 'msedge.exe')])
-      : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
-  return cands.find(p => fs.existsSync(p));
-}
+const require = createRequire(import.meta.url);
+const { MDIR } = require('../lib/keypresets.js');
+const { findBrowser } = require('./browser.js');
 
 // ---------------------------------------------------------------- 예시 데이터
 const DIR = 'C:\\Projects\\vsmdir-demo';

@@ -354,7 +354,7 @@ async function dropData(files, dest) {
         if (a === 'skip' || a === 'skipAll') continue;
       }
       await fs.promises.mkdir(path.dirname(target), { recursive: true });
-      await fs.promises.writeFile(target, Buffer.from(f.data));
+      await ops.writeWhole(target, Buffer.from(f.data));
     }
     vscode.window.setStatusBarMessage(`Hossam VSMdir: ${files.length}개 파일을 복사했습니다`, 3000);
   } catch (e) { err(e); }
@@ -571,7 +571,7 @@ async function compress(removeOriginals) {
   if (fs.existsSync(out) && await modal('Warning', `'${name}'이(가) 이미 있습니다. 덮어쓸까요?`, '', '덮어쓰기') !== '덮어쓰기') return;
   try {
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `압축 중: ${name}` },
-      async () => { if (fs.existsSync(out)) await fs.promises.rm(out); await ops.compress(dir, s.map(p => path.basename(p)), out); });
+      () => ops.compress(dir, s.map(p => path.basename(p)), out));
     if (removeOriginals) for (const p of s) await vscode.workspace.fs.delete(vscode.Uri.file(p), { recursive: true, useTrash: true });
     pushUndo(removeOriginals ? '압축 후 원본 삭제' : '압축', [{ t: 'trash', path: out }], removeOriginals);
     unmark(marked);
@@ -593,7 +593,7 @@ A.extract = async () => {
   ]);
   if (!dest) return;
   try {
-    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `압축 푸는 중: ${c.name}` }, () => ops.extract(c.path, dest));
+    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: `압축 푸는 중: ${c.name}` }, () => ops.extract(c.path, dest, askConflict));
     pushUndo('압축 풀기', [], true);
     unmark(marked);
   } catch (e) { err(e); }
@@ -640,11 +640,12 @@ A.batchRename = async () => {
     if (to === undefined) return;
     make = n => n.replace(re, to);
   }
-  const plan = srcs.map((p, i) => ({ from: p, to: path.join(path.dirname(p), make(names[i], i)) })).filter(x => x.from !== x.to);
+  // 이름이 그대로인 항목도 겹치는지 함께 본다
+  const all = srcs.map((p, i) => ({ from: p, to: path.join(path.dirname(p), make(names[i], i)) })), plan = all.filter(x => x.from !== x.to);
   if (!plan.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 바뀌는 이름이 없습니다', 3000);
-  const bad = plan.find(x => /[\\/:*?"<>|]/.test(path.basename(x.to)) && ops.isWin || !path.basename(x.to).trim());
+  const bad = plan.find(x => /[\\/:*?"<>|]/.test(path.basename(x.to)) && ops.isWin || !path.basename(x.to).trim() || path.dirname(x.to) !== path.dirname(x.from));
   if (bad) return err(`쓸 수 없는 이름입니다: ${path.basename(bad.to)}`);
-  const dup = plan.find((x, i) => plan.findIndex(y => ops.samePath(y.to, x.to)) !== i);
+  const dup = all.find((x, i) => all.findIndex(y => ops.samePath(y.to, x.to)) !== i);
   if (dup) return err(`같은 이름이 둘 이상 생깁니다: ${path.basename(dup.to)}`);
   const clash = plan.find(x => fs.existsSync(x.to) && !srcs.some(s => ops.samePath(s, x.to)));
   if (clash) return err(`같은 이름의 파일이 이미 있습니다: ${path.basename(clash.to)}`);
@@ -652,11 +653,8 @@ A.batchRename = async () => {
     [{ label: '$(check) 이름 바꾸기 실행', go: true }, ...plan.map(x => ({ label: `${path.basename(x.from)}  →  ${path.basename(x.to)}` }))],
     { title: `미리보기 - ${plan.length}개 이름이 바뀝니다` });
   if (!ok?.go) return;
-  // 서로 이름을 맞바꾸는 경우를 위해 임시 이름을 거쳐 바꾼다
   try {
-    const tmp = plan.map((x, i) => path.join(path.dirname(x.from), `.vsmdir-rename-${Date.now()}-${i}`));
-    for (let i = 0; i < plan.length; i++) await fs.promises.rename(plan[i].from, tmp[i]);
-    for (let i = 0; i < plan.length; i++) await fs.promises.rename(tmp[i], plan[i].to);
+    await ops.renameAll(plan);
     pushUndo('일괄 이름 바꾸기', plan.map(x => ({ t: 'rename', from: x.from, to: x.to })));
   } catch (e) { err(e); }
   refresh({ pane: state.active, name: path.basename(plan[0].to) });

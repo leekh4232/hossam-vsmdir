@@ -236,6 +236,17 @@ function build(p) {
   renderHead(p);
 }
 
+// 목록을 다시 늘어놓는다. 표시와 커서는 번호로 들고 있으므로 이름으로 되찾는다.
+// 그대로 두면 다른 파일이 표시된 채로 남아 삭제·이동이 그 파일에 적용된다
+function rebuild(p, focusName) {
+  const marked = new Set([...p.marked].map(i => p.items[i]?.name)), name = focusName ?? p.items[p.cur]?.name;
+  build(p);
+  p.marked = new Set();
+  p.items.forEach((e, i) => { if (!e.up && !e.hdr && marked.has(e.name)) p.marked.add(i); });
+  const at = p.items.findIndex(e => !e.hdr && (e.name === name || e.path === name));
+  p.cur = skipHdr(p, at < 0 ? p.cur : at);
+}
+
 function rowHtml(p, i) {
   const e = p.items[i];
   if (e.hdr) return hdrHtml(e, i);
@@ -439,9 +450,10 @@ function toggleMark(p, i) { const e = p.items[i]; if (e && !e.up && !e.hdr) p.ma
 // 정렬은 폴더마다 기억한다 (Finder). 기억이 없는 폴더는 이름순
 function sortBy(p, k, asc) {
   p.asc = asc ?? (p.sortKey === k ? !p.asc : true); p.sortKey = k;
-  const name = p.items[p.cur]?.name;
-  build(p); p.cur = Math.max(0, p.items.findIndex(e => !e.hdr && e.name === name)); render(p);
-  if (p.data) vscode.postMessage({ type: 'folderSort', path: p.data.path, key: k, asc: p.asc });
+  if (!p.data) return;
+  rebuild(p);
+  render(p);
+  vscode.postMessage({ type: 'folderSort', path: p.data.path, key: k, asc: p.asc });
 }
 
 // noFocus: 목록에 포커스를 주지 않는다 (사이드바 트리에서 고른 경우. 웹뷰가 포커스를 가져가면 키 입력이 목록으로 온다)
@@ -624,14 +636,10 @@ window.addEventListener('message', ({ data: m }) => {
     }
     // 다른 폴더로 갔거나, 뒤로·탭 전환처럼 같은 폴더를 다시 연 경우에도 기록·탭을 맞춘다
     if (!same || p.histNav) onNavigated(p, m.path);
-    else { const keep = new Set([...p.marked].map(i => p.items[i]?.name)); p.marked.clear(); p.__keep = keep; }
     if (!p.el) return;
-    build(p);
-    if (p.__keep) { p.items.forEach((e, i) => p.__keep.has(e.name) && p.marked.add(i)); delete p.__keep; }
     // 상위 폴더로 올라가면 방금 있던 폴더에 커서를 둔다 (Mdir 동작)
-    let idx = m.focusName ? p.items.findIndex(e => !e.hdr && (e.name === m.focusName || e.path === m.focusName)) : -1;
-    if (idx < 0 && same) idx = Math.min(p.cur, p.items.length - 1);
-    p.cur = skipHdr(p, Math.max(0, idx));
+    if (!same) p.cur = 0;
+    rebuild(p, m.focusName || (same ? undefined : ''));
     renderCrumbs(p);
     const drive = [...$('#drive').options].find(o => m.path.toLowerCase().startsWith(o.value.toLowerCase()) && o.value !== '/');
     if (p.i === active && drive) $('#drive').value = drive.value;
@@ -664,9 +672,7 @@ window.addEventListener('message', ({ data: m }) => {
     markActive();
     for (const p of visible()) {
       if (!p.data) continue;
-      const name = p.items[p.cur]?.name;
-      p.marked.clear(); build(p);
-      p.cur = Math.max(0, p.items.findIndex(e => e.name === name));
+      rebuild(p);
       render(p);
     }
   } else if (m.type === 'iconTheme') {

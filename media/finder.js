@@ -44,10 +44,7 @@ function setGroupMode(mode) {
   groupMode = mode || 'none';
   for (const p of visible()) {
     if (!p.data) continue;
-    const name = p.items[p.cur]?.name;
-    build(p);
-    p.marked.clear();
-    p.cur = skipHdr(p, Math.max(0, p.items.findIndex(e => !e.hdr && e.name === name)));
+    rebuild(p);
     render(p);
   }
 }
@@ -193,7 +190,7 @@ function wireRubber(p) {
     if (e.clientX >= r.left + wrap.clientWidth || e.clientY >= r.top + wrap.clientHeight) return;   // 스크롤 막대
     e.preventDefault();                  // 줄 끌기(파일 끌어다 놓기)를 시작하지 않게
     wrap.focus();
-    rb = { x0: e.clientX, y0: pos(e).y, add: e.metaKey || e.ctrlKey, base: new Set(p.marked), moved: false, el: null };
+    rb = { x0: e.clientX, y0: pos(e).y, add: e.metaKey || e.ctrlKey, base: new Set([...p.marked].map(i => p.items[i]?.name)), moved: false, el: null };
   });
   document.addEventListener('mousemove', e => {
     if (!rb) return;
@@ -211,8 +208,8 @@ function wireRubber(p) {
     Object.assign(rb.el.style, { left: left + 'px', top: top + 'px', width: Math.max(0, right - left) + 'px', height: Math.max(0, bottom - top) + 'px' });
     const n = p.items.length;
     const a = Math.max(0, Math.floor(Math.min(rb.y0, y1) / rowH)), b = Math.min(n - 1, Math.floor(Math.max(rb.y0, y1) / rowH));
-    p.marked = new Set(rb.add ? rb.base : []);
-    for (let i = a; i <= b; i++) if (!p.items[i].up && !p.items[i].hdr) p.marked.add(i);
+    p.marked = new Set();
+    p.items.forEach((x, i) => { if (!x.up && !x.hdr && ((i >= a && i <= b) || (rb.add && rb.base.has(x.name)))) p.marked.add(i); });
     if (a < n) p.cur = skipHdr(p, Math.min(b, Math.max(a, Math.floor(y1 / rowH))), y1 >= rb.y0 ? 1 : -1);
     paint(p);
   });

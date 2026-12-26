@@ -5,14 +5,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const Module = require('node:module');
 
 const UNC = '\\\\localhost\\C$\\Users';
 const blocked = p => String(p).includes('\\\\localhost');
 const uncError = () => Object.assign(new Error("UNC host 'localhost' access is not allowed"), { code: 'ERR_UNC_HOST_NOT_ALLOWED' });
 for (const k of ['accessSync', 'statSync']) { const f = fs[k]; fs[k] = (p, ...a) => { if (blocked(p)) throw uncError(); return f(p, ...a); }; }
 { const f = fs.existsSync; fs.existsSync = p => !blocked(p) && f(p); }
-for (const k of ['readdir', 'stat', 'access', 'mkdir', 'cp', 'rename']) {
+for (const k of ['readdir', 'stat', 'lstat', 'access', 'mkdir', 'cp', 'rename']) {
   const f = fs.promises[k];
   fs.promises[k] = async (p, ...a) => { if (blocked(p) || (['cp', 'rename'].includes(k) && blocked(a[0]))) throw uncError(); return f(p, ...a); };
 }
@@ -21,44 +20,16 @@ const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vsmdir-unc-'
 test.after(() => fs.rmSync(root, { recursive: true, force: true }));
 fs.writeFileSync(path.join(root, 'a.txt'), 'a');
 
-// ---------- 가짜 vscode
-const shown = [], ran = [], statuses = [], posted = [], cmds = {}, treeViews = {};
-let answers = [], onMessage, quickPick, input, panelOptions;
-const store = new Map([['paths', [root]], ['favorites', [UNC, root]]]);
-const none = () => ({ dispose() {} });
-class EventEmitter { constructor() { this.event = none; } fire() {} }
-const vscode = {
-  EventEmitter,
-  ThemeIcon: class {}, TreeItem: class {}, TreeItemCollapsibleState: {}, ViewColumn: {}, ProgressLocation: {},
-  Uri: { from: u => u, file: p => ({ fsPath: p, scheme: 'file', toString: () => 'file:' + p }), joinPath: (u, ...s) => vscode.Uri.file(path.join(u.fsPath, ...s)) },
-  extensions: { all: [], getExtension: () => undefined },
-  env: {},
-  commands: { registerCommand: (id, fn) => { cmds[id] = fn; return none(); }, executeCommand: async (...a) => { ran.push(a); } },
-  workspace: {
-    getConfiguration: () => ({ get: (k, d) => (k === 'allowedUNCHosts' ? ['server1'] : d), inspect: () => undefined }), onDidChangeConfiguration: none, onDidChangeWorkspaceFolders: none,
-    fs: { delete: async () => { throw new Error("Unknown (FileSystemError): UNC host 'localhost' access is not allowed. Please update the 'security.allowedUNCHosts' setting if you want to allow this host."); } },
-  },
-  window: {
-    tabGroups: { all: [] }, onDidChangeActiveColorTheme: none, onDidChangeActiveTextEditor: none, onDidCloseTerminal: none,
-    showErrorMessage: (msg, ...buttons) => new Promise(res => { shown.push({ msg, buttons }); answers.push(res); }),
-    setStatusBarMessage: m => statuses.push(m),
-    showQuickPick: async items => items.find(quickPick), showInputBox: async () => input,
-    withProgress: (_, fn) => fn({ report() {} }, { isCancellationRequested: false }),
-    createTreeView: (id, o) => (treeViews[id] = { ...o, visible: false, selection: [], reveal: async () => {}, dispose() {},
-      onDidExpandElement: f => { treeViews[id + '.expand'] = f; }, onDidCollapseElement: none, onDidChangeSelection: none, onDidChangeVisibility: none }),
-    createWebviewPanel: (id, title, column, options) => (panelOptions = options, {
-      webview: { postMessage: m => posted.push(m), onDidReceiveMessage: f => { onMessage = f; }, asWebviewUri: u => u, cspSource: '' },
-      reveal() {}, onDidChangeViewState: none, onDidDispose: none,
-    }),
-  },
-};
-const load = Module._load;
-Module._load = (id, ...a) => (id === 'vscode' ? vscode : load(id, ...a));
-require('../extension').activate({ subscriptions: [], extensionUri: vscode.Uri.file(root), globalStorageUri: vscode.Uri.file(root), globalState: { get: (k, d) => (store.has(k) ? store.get(k) : d), update: async (k, v) => { store.set(k, v); } } });
+const h = require('./host').start(root, {
+  store: { paths: [root], favorites: [UNC, root] }, config: { allowedUNCHosts: ['server1'] },
+  delete: async () => { throw new Error("Unknown (FileSystemError): UNC host 'localhost' access is not allowed. Please update the 'security.allowedUNCHosts' setting if you want to allow this host."); },
+});
+const { vscode, cmds, shown, ran, statuses, posted, treeViews } = h;
+const onMessage = m => h.onMessage(m);
 
 const tick = () => new Promise(r => setTimeout(r, 30));
 // 떠 있는 알림을 닫는다(pick 을 주면 그 단추를 누른다)
-const close = async pick => { answers.forEach(r => r(pick)); answers = []; shown.length = statuses.length = 0; await tick(); };
+const close = async pick => { h.answer(pick); statuses.length = 0; await tick(); };
 const only = () => {
   assert.equal(shown.length, 1);
   assert.match(shown[0].msg, /'localhost'.*security\.allowedUNCHosts.*모두 닫았다가 다시 켜세요/);
@@ -106,8 +77,8 @@ test('트리: 즐겨찾기에서 사라지지 않고, 펼치면 알린다. 다�
 
 test('복사·이동: 막힌 서버로 보내거나 막힌 서버에서 가져와도 알린다', async () => {
   await cur(path.join(root, 'a.txt'));
-  input = UNC;
-  quickPick = x => x.type;
+  h.input = UNC;
+  h.quickPick = x => x.type;
   for (const k of ['copy', 'move']) { await cmds['vsmdir.' + k](); await tick(); only(); await close(); }
   await onMessage({ type: 'drop', paths: [UNC + '\\b.txt'], dest: root, mode: 'copy' });
   await tick();
@@ -128,7 +99,7 @@ test('다른 오류는 전과 같다', async () => {
   await onMessage({ type: 'list', pane: 0, path: path.join(root, '없음') });
   assert.equal(shown.length, 0);
   assert.match(posted.findLast(m => m.type === 'error').message, /ENOENT/);
-  input = path.join(root, '없음');
+  h.input = path.join(root, '없음');
   await cur(path.join(root, 'a.txt'));
   await cmds['vsmdir.copy']();
   await tick();
@@ -141,7 +112,7 @@ test('미리보기: 허용한 서버를 Windows에서만 웹뷰가 읽을 곳에
   const hosts = async win => {
     ops.isWin = win;
     await cmds['vsmdir.newWindow']();
-    return panelOptions.localResourceRoots.filter(u => u.authority);
+    return h.panelOptions.localResourceRoots.filter(u => u.authority);
   };
   try {
     assert.deepEqual(await hosts(true), [{ scheme: 'file', authority: 'server1', path: '/' }]);

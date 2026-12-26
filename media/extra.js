@@ -108,9 +108,9 @@ function matchFilter(p, name) {
 }
 function applyFilter(p) {
   const name = p.items[p.cur]?.name;
-  build(p);
   p.marked.clear();
-  p.cur = Math.max(0, p.items.findIndex(e => e.name === name));
+  p.cur = 0;
+  rebuild(p, name);
   if (p.cur === 0 && p.items[0]?.up && p.items.length > 1 && p.filter) p.cur = 1;
   render(p);
 }
