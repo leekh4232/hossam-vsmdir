@@ -755,10 +755,11 @@ A.batchRename = async () => {
     make = n => n.replace(re, to);
   }
   // 이름이 그대로인 항목도 겹치는지 함께 본다
-  const all = srcs.map((p, i) => ({ from: p, to: path.join(path.dirname(p), make(names[i], i)), same: make(names[i], i) === names[i] })), plan = all.filter(x => !x.same);
+  const all = srcs.map((p, i) => { const name = make(names[i], i); return { from: p, to: path.join(path.dirname(p), name), name, same: name === names[i] }; });
+  const plan = all.filter(x => !x.same);
   if (!plan.length) return vscode.window.setStatusBarMessage('Hossam VSMdir: 바뀌는 이름이 없습니다', 3000);
-  const bad = srcs.map((_, i) => make(names[i], i)).find((n, i) => !all[i].same && ops.nameError(n));
-  if (bad !== undefined) return err(`${ops.nameError(bad)}: ${bad}`);
+  const bad = plan.find(x => ops.nameError(x.name));
+  if (bad) return err(`${ops.nameError(bad.name)}: ${bad.name}`);
   const dup = all.find((x, i) => all.findIndex(y => ops.samePath(y.to, x.to)) !== i);
   if (dup) return err(`같은 이름이 둘 이상 생깁니다: ${path.basename(dup.to)}`);
   const clash = plan.find(x => taken(x.to) && !srcs.some(s => ops.samePath(s, x.to)));

@@ -11,6 +11,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 |:--|:--|
 | `extension.js` | 명령 등록, 웹뷰 패널, 사이드바 트리 연결, 파일 작업(복사·이동·삭제·이름 바꾸기·일괄 이름 바꾸기·폴더 크기), 미리보기 데이터, 끌어다 놓기, 설정 감시 |
 | `lib/fsops.js` | 목록·하위 폴더·숨김/시스템 속성(Windows는 `dir /a:h`·`/a:s`), 드라이브, OS 클립보드, 폴더 크기, MCD 폴더 목록(`DirIndex`) |
+| `lib/zip.js` | zip 만들기(`create`)·풀기(`extract`). 외부 명령 없이 처리해 이름(이모지·CP949)과 명령 길이의 제약이 없음. zip64·링크·권한·시각을 다룸. `refused: true` 오류(암호, 위험한 이름)는 `tar`로 다시 시도하지 않음. `vscode`를 쓰지 않음 |
 | `lib/shell.js` | 터미널로 보내는 명령에 파일 이름을 셸에 맞게 감싸 넣음(스크립트 실행, `%F`·`%N`·`%D`·`%S`). 이름을 명령 문자열에 직접 이어 붙이지 않고 늘 이것을 씀. `vscode`를 쓰지 않음 |
 | `lib/git.js` | 내장 `vscode.git` API로 파일별 Git 상태, 스테이징·되돌리기 대상, 비교 대상 |
 | `lib/icontheme.js` | 현재 파일 아이콘 테마 JSON을 읽어 웹뷰용 CSS 생성 |
@@ -27,6 +28,10 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 - 웹뷰 스크립트는 `main.js` → `nav.js` → `extra.js` → `finder.js` 순서로 읽는 일반 스크립트이며 전역을 공유함. `nav.js`가 `main.js`의 `vscode`를 쓰므로 순서를 바꾸지 않음. `ready` 메시지는 모든 스크립트를 읽은 뒤 `finder.js` 끝에서 보냄
 - Hossam VSMdir 창(웹뷰 패널)은 여러 개 열 수 있음(새 창 (옆 칸)). `extension.js`의 `views` Map이 창마다 상태·폴더 감시를 들고, `panel`·`state`는 마지막으로 앞에 있던 창을 가리킴. 창에서 온 메시지에는 그 창으로 답함
 - 표시(`p.marked`)와 커서(`p.cur`)는 `p.items`의 번호임. 목록을 다시 늘어놓을 때는 `build`를 바로 부르지 않고 이름으로 되찾는 `rebuild`를 씀
+- 폴더 이동은 웹뷰의 `go`가 요청 번호(`p.req`)를 붙여 보내고, 번호가 다른 `list`·`error` 응답은 버림. 탭 이름과 이동 기록은 응답이 성공한 뒤에 바꿈. 확장 쪽 응답은 `sendList`를 거침
+- 저절로 하는 새로 고침은 스크롤을 그대로 두고, 포커스가 목록 화면에 있을 때만 목록에 줌(`document.hasFocus()`). 입력창이 떠 있을 때 포커스를 빼앗으면 입력창이 닫힘
+- 경로를 입력받으면 `ops.resolveTyped`, 새 이름을 받으면 `ops.nameError`를 거침. 오류 문장은 `ops.errorText`로 한국어로 바꿈. 확장 쪽에서 있는지 볼 때는 끊긴 네트워크에 멈추지 않게 `await ops.exists`를 씀
+- 맥·리눅스의 PowerShell은 켜지는 동안 받은 Enter를 줄바꿈으로 읽어 명령이 실행되지 않음. 새 터미널에는 `whenReady`를 기다렸다가 보냄
 - `p.items`에 그룹 머리줄(`hdr: true`)이 섞일 수 있음. 커서 이동·표시·열기에서 `hdr`를 건너뜀(`skipHdr`)
 - 웹뷰 CSP가 인라인 `style="…"` 속성을 막음. 스타일은 클래스나 `el.style.setProperty`·CSSOM으로 줌
 - 목록 우클릭 메뉴는 `data-vscode-context`(`webviewSection`: `item`·`background`)와 `package.json`의 `webview/context` 메뉴로 만듦. 트리 우클릭 메뉴는 `view/item/context`(`view =~ /^vsmdir\.tree\./`, `viewItem`: `folder`·`favorite`·`workspace`, 파일은 `file`·`fileArchive`, 묶음 마디는 `group`). 트리의 파일에서 부른 명령은 `onTreeFile`이 `treeFile`을 잠깐 세워 `selection()`·`cwd()`가 그 파일을 가리키게 함. 그래서 목록용 동작(`A.*`)은 대상을 첫 `await` 전에 정해야 함
@@ -39,7 +44,8 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 - 불편한 점 보내기: `npm test` (가짜 서버. 실제 GitHub에는 연결하지 않음)
 - 막힌 네트워크 서버 안내: 역시 `npm test`(`test/unc.test.js`, 가짜 `vscode`와 `fs`)
 - 복사·이동·압축·이름 바꾸기가 실패하거나 취소돼도 파일을 잃지 않는지: 역시 `npm test`(`test/files.test.js`는 진짜 폴더, `test/commands.test.js`는 명령까지). 덮어쓰는 기능을 새로 만들 때는 `lib/fsops.js`의 `transfer`·`compress`·`renameAll`을 거치고 여기에 시험을 더함
-- 목록을 다시 늘어놓아도 표시가 같은 파일에 남는지: 역시 `npm test`(`test/webview.test.js`, 화면 없는 Chrome·Edge)
+- 목록 화면의 표시·이동·포커스·끌어다 놓기·모양: 역시 `npm test`(`test/webview.test.js`, 화면 없는 Chrome·Edge)
+- 경로·이름 규칙과 zip: 역시 `npm test`(`test/paths.test.js`, `test/zip.test.js`)
 - 이름이 명령으로 실행되지 않는지: 역시 `npm test`(`test/shell.test.js`). 있는 셸을 진짜로 띄우며, Windows에서는 `ELECTRON_RUN_AS_NODE=1`로 `Code.exe test\shell.test.js`를 돌려도 됨
 - 확장 쪽 동작은 `vscode` 모듈을 가짜 객체로 바꾼 `test/host.js`로 `extension.js`를 불러와 시험함
 - 웹뷰는 `acquireVsCodeApi`를 흉내 내는 html에 `media/*.js`를 넣고 Chrome headless로 화면을 찍어 확인했음
