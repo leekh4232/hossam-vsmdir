@@ -41,13 +41,15 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 
 ## README와 소개 페이지
 
+`apps/`로 시작하는 파일은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소에 있고, 그 저장소의 `main`에 push하면 공개됨. `scripts/screenshot.mjs`는 아직 이 저장소의 `docs/assets/preview.png`에 쓰므로, 찍은 뒤 `apps/hossam-vsmdir/assets/`로 옮겨 넣음
+
 | 파일 | 용도 |
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 한눈에 보기 표, 사용 방법, 단축키 표(`<details>`), 설정 표 |
-| `docs/index.html` | GitHub Pages 소개 페이지 https://hvm.hossam.kr (`docs/CNAME`). 기능 카드는 짝수 개(지금 8개) |
-| `docs/manual.html` | 그림 사용법 매뉴얼 https://hvm.hossam.kr/manual.html . 그림은 `docs/assets/manual/*.webp`, 예제는 `docs/assets/vsmdir-practice.zip`. 메뉴 이름·단축키·화면이 바뀌면 함께 고침 |
-| `docs/llms.txt` · `robots.txt` · `sitemap.xml` | AI · 크롤러용. 기능·키·요구 버전이 바뀌면 `llms.txt`와 `index.html`의 JSON-LD도 맞춤 |
-| `media/readme/*.png` · `docs/assets/*.png` | 스크린샷. 같은 그림을 두 곳에 둠 |
+| `apps/hossam-vsmdir/index.html` | 소개 페이지 https://hossam.kr/apps/hossam-vsmdir/. 기능 카드는 짝수 개(지금 8개) |
+| `apps/hossam-vsmdir/manual.html` | 그림 사용법 매뉴얼 https://hossam.kr/apps/hossam-vsmdir/manual.html . 그림은 `apps/hossam-vsmdir/assets/manual/*.webp`, 예제는 `apps/hossam-vsmdir/assets/vsmdir-practice.zip`. 메뉴 이름·단축키·화면이 바뀌면 함께 고침 |
+| `apps/hossam-vsmdir/llms.txt` | AI · 크롤러용. 기능·키·요구 버전이 바뀌면 `llms.txt`와 `index.html`의 JSON-LD도 맞춤 |
+| `media/readme/*.png` · `apps/hossam-vsmdir/assets/*.png` | 스크린샷. 같은 그림을 두 곳에 둠 |
 
 - 기능·단축키·설정이 바뀌면 README의 표와 소개 페이지 카드를 함께 고침. 단축키 원본은 `lib/keypresets.js`, 설정 원본은 `package.json`의 `contributes.configuration`
 - 바이브 코딩(Claude Code)으로 만든 확장이라는 안내를 README와 소개 페이지에서 빼지 않음
@@ -70,8 +72,8 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 
 > 앱 수정사항은 README.md와 앱 소개 웹 페이지까지만 반영함. HossamApps 카드와 블로그 글은 고치지 않고 총괄 팀장 똘똘이에게 넘김(2026-12-18 주인 결정)
 
-이 저장소에서 고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같음
+고칠 두 곳과 똘똘이에게 넘길 한 곳은 아래와 같음
 
 - README.md: 저장소 맨 위의 `README.md`
-- 앱 소개 웹 페이지: https://hvm.hossam.kr/ , 원본은 이 저장소 `main` 가지의 `docs/` 폴더(GitHub Pages)
+- 앱 소개 웹 페이지: https://hossam.kr/apps/hossam-vsmdir/ , 원본은 [hossam-main](https://github.com/leekh4232/hossam-main) 저장소의 `apps/hossam-vsmdir/` 폴더(2026-12-26에 이 저장소의 `docs/`에서 옮김)
 - 블로그의 HossamApps 페이지: https://blog.hossam.kr/apps/ , 원본은 `hossam-blog` 저장소 `blog` 가지의 `_data/apps.yml`에 있는 「Hossam VSMdir」 카드와 카드 그림 `assets/img/apps/vsmdir.jpg` (고치지 않고 똘똘이에게 넘김)

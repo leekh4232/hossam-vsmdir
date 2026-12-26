@@ -13,12 +13,12 @@
 [![Release](https://img.shields.io/github/v/release/leekh4232/hossam-vsmdir?label=release&color=3f54b5)](https://github.com/leekh4232/hossam-vsmdir/releases)
 ![VS Code ^1.90](https://img.shields.io/badge/VS%20Code-%5E1.90-007ACC)
 ![Vibe coded](https://img.shields.io/badge/vibe%20coded-Claude%20Code-d97757)
-[![Homepage](https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%ED%8E%98%EC%9D%B4%EC%A7%80-hvm.hossam.kr-24292f)](https://hvm.hossam.kr/)
+[![Homepage](https://img.shields.io/badge/%EC%86%8C%EA%B0%9C%20%ED%8E%98%EC%9D%B4%EC%A7%80-hossam.kr-24292f)](https://hossam.kr/apps/hossam-vsmdir/)
 [![License MIT](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
 
-🌐 **소개 페이지 · [hvm.hossam.kr](https://hvm.hossam.kr/)**
+🌐 **소개 페이지 · [hossam.kr/apps/hossam-vsmdir/](https://hossam.kr/apps/hossam-vsmdir/)**
 
-📖 **그림으로 따라 하는 사용법 · [hvm.hossam.kr/manual.html](https://hvm.hossam.kr/manual.html)**
+📖 **그림으로 따라 하는 사용법 · [hossam.kr/apps/hossam-vsmdir/manual.html](https://hossam.kr/apps/hossam-vsmdir/manual.html)**
 
 </div>
 
@@ -66,7 +66,7 @@ ext install leekh.vsmdir
 
 ## 사용 방법
 
-처음이라면 [그림으로 따라 하는 사용법](https://hvm.hossam.kr/manual.html)을 보세요. 예제 파일로 하는 실습 10개와 기능별 화면이 있습니다. 확장 안에서는 `F12` 메뉴, 목록 빈 곳의 우클릭 메뉴, 명령 팔레트의 **도움말 (사용법)** 으로 엽니다.
+처음이라면 [그림으로 따라 하는 사용법](https://hossam.kr/apps/hossam-vsmdir/manual.html)을 보세요. 예제 파일로 하는 실습 10개와 기능별 화면이 있습니다. 확장 안에서는 `F12` 메뉴, 목록 빈 곳의 우클릭 메뉴, 명령 팔레트의 **도움말 (사용법)** 으로 엽니다.
 
 1. 왼쪽 활동 막대의 **Hossam VSMdir 아이콘**을 누르거나 `Ctrl+Alt+M`을 누릅니다. 사이드바에 세 영역으로 나뉜 폴더 트리가, 편집기 탭에 파일 목록이 열립니다. `Ctrl+Alt+M`을 다시 누르면 목록이 닫힙니다.
 2. 방향키로 움직이고 `Enter`로 폴더에 들어갑니다. `Backspace`는 상위 폴더입니다.
