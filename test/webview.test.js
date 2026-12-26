@@ -207,7 +207,7 @@ test('바깥에서 끌어온 파일: 조각으로 나눠 답을 받을 때마다
   assert.deepEqual(r, ['dir,폴더', 'dir,폴더/빈 것', 'data,폴더/작은 것,0,true', 'data,큰 것,16777216,false', 'data,큰 것,16777216,false', 'data,큰 것,8388608,true', 'fail,나쁜 것', 'end']);
 });
 
-test('모양: 글 파일 색은 고대비에서도 읽히고, 키 없는 단추에 빈 칸이 없고, 좁은 창의 단추가 미리보기를 덮지 않음', skip, () => {
+test('모양: 글 파일 색은 고대비에서도 읽히고, 키 없는 단추에 빈 칸이 없고, 좁은 창의 단추가 미리보기를 덮지 않고, 제목 줄 뒤가 비치지 않음', skip, () => {
   const r = inBrowser(async () => {
     document.documentElement.style.cssText = '--vscode-terminal-ansiBlue: #0000ee; --vscode-charts-blue: #59a4f9';
     document.body.classList.add('typecolors');
@@ -217,7 +217,7 @@ test('모양: 글 파일 색은 고대비에서도 읽히고, 키 없는 단추�
     setPreviewOpen(true);
     const pv = $('#preview').getBoundingClientRect(), nav = $('.pathbar', p.el).getBoundingClientRect();
     const over = [...Array(40).keys()].some(x => document.elementFromPoint(pv.left + 1 + x, nav.top + nav.height / 2)?.closest('.pathbar'));
-    return { color, empty: [...document.querySelectorAll('.btn kbd')].filter(k => !k.textContent && getComputedStyle(k).display !== 'none').length, over };
+    return { color, empty: [...document.querySelectorAll('.btn kbd')].filter(k => !k.textContent && getComputedStyle(k).display !== 'none').length, over, head: getComputedStyle($('th', p.el)).opacity };
   }, { width: 500 });
-  assert.deepEqual(r, { color: 'rgb(89, 164, 249)', empty: 0, over: false });
+  assert.deepEqual(r, { color: 'rgb(89, 164, 249)', empty: 0, over: false, head: '1' });
 });

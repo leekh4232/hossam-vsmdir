@@ -87,18 +87,19 @@ tr.row.drop td { background: var(--vscode-list-dropBackground, var(--vscode-list
 
 .wrap { flex: 1; overflow: auto; outline: none; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+/* 스크롤한 줄이 뒤로 비치지 않게 바탕은 늘 불투명하게 둔다 (opacity 를 쓰지 않고, 반투명한 hover 색은 바탕 위에 얹는다) */
 th {
   position: sticky; top: 0; z-index: 1; background: var(--vscode-editor-background); text-align: left; font-weight: normal;
-  opacity: .85; padding: 6px 10px; border-bottom: 1px solid var(--vscode-panel-border); cursor: pointer; white-space: nowrap; user-select: none;
+  color: color-mix(in srgb, currentColor 85%, transparent); padding: 6px 10px; border-bottom: 1px solid var(--vscode-panel-border); cursor: pointer; white-space: nowrap; user-select: none;
 }
-th:hover { background: var(--vscode-list-hoverBackground); }
+th:hover { background-image: linear-gradient(var(--vscode-list-hoverBackground), var(--vscode-list-hoverBackground)); }
 th .codicon { font-size: 12px; vertical-align: middle; }
 td { padding: 3px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 th.c-size, td.c-size { text-align: right; }
 td.c-size { font-variant-numeric: tabular-nums; }
 /* 열 너비는 main.js(sizeCols)가 px로 준다. 끝의 빈 열이 남는 자리를 채운다 */
 th.c-fill { cursor: default; }
-th.c-fill:hover { background: var(--vscode-editor-background); }
+th.c-fill:hover { background-image: none; }
 th .rz { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; }
 th .rz:hover { background: var(--vscode-focusBorder); opacity: .6; }
 th.moving { opacity: .4; }
