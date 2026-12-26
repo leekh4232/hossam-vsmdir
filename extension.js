@@ -742,7 +742,7 @@ A.menu = async () => {
 };
 // 명령 팔레트의 '단축키·메뉴 보기': 창이 닫혀 있으면 먼저 연다
 A.help = async () => { if (!panel) await openPanel(); return A.menu(); };
-A.manual = () => vscode.env.openExternal(vscode.Uri.parse('https://hvm.hossam.kr/manual.html'));
+A.manual = () => vscode.env.openExternal(vscode.Uri.parse('https://hossam.kr/apps/hossam-vsmdir/manual.html'));
 A.feedback = () => feedback.open();
 
 // ---------------------------------------------------------------- 웹뷰

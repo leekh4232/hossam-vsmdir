@@ -2,6 +2,14 @@
 
 AI가 다음 작업 전에 읽는 기록. 최신 항목이 위에 옴
 
+## 2026-12-26 도움말·홈페이지 주소 변경 (0.7.7)
+
+- 사용자 요청: 옛 도메인 `hvm.hossam.kr`을 없앨 예정이라 새 주소로 바꿔 배포. 이번 버전에는 주소 변경만 넣음
+- 도움말(`A.manual`)은 `https://hossam.kr/apps/hossam-vsmdir/manual.html`, `package.json` `homepage`는 `https://hossam.kr/apps/hossam-vsmdir/`
+- `README.md`와 `AGENTS.md`도 VSIX에 들어가므로, 주소를 바꾼 커밋 `5eda02e`를 합친 뒤 배포함
+- 확인: 실제 VS Code(Mac, 별도 프로필)에서 명령 팔레트·`F12` 메뉴·빈 곳 우클릭 세 곳이 새 주소를 여는 것, VSIX 안의 옛 주소 0건, `npm test` 9개
+- 남은 일: Windows 확인
+
 ## 2026-12-26 결함 5건 수정 (0.7.6)
 
 - 사용자 요청: 매뉴얼을 만들며 찾은 결함 5건을 고치고 시험한 뒤 배포. 다른 기능은 바꾸지 않음
