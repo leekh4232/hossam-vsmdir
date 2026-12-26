@@ -172,7 +172,7 @@ Git 표시가 붙은 항목을 우클릭하면 **Git 변경 내용 보기**(파�
 |:--|:--|:--|
 | `vsmdir.keyPreset` | `mdir` | `mdir` · `finder` 단축키 묶음 |
 | `vsmdir.keys` | `{}` | 동작별로 덮어쓸 키. 비워 둔 동작은 묶음 값을 씀. 공백 한 칸이면 끔 |
-| `vsmdir.functionKeys` | `{}` | `F2`~`F9`에 연결할 명령. `%F` 현재 파일 경로, `%N` 파일 이름, `%D` 현재 폴더, `%S` 표시한 파일들. 그 폴더의 터미널에서 실행 |
+| `vsmdir.functionKeys` | `{}` | `F2`~`F9`에 연결할 명령. `%F` 현재 파일 경로, `%N` 파일 이름, `%D` 현재 폴더, `%S` 표시한 파일들. 이름은 터미널에 맞는 따옴표로 감싸 넣음. 그 폴더의 터미널에서 실행 |
 | `vsmdir.confirmDelete` | `true` | 삭제 전 확인. 삭제한 항목은 휴지통으로 감 |
 | `vsmdir.openInVSCode` | 글·코드·이미지 확장자 37종 | `Enter`로 열 때 VS Code 편집기에서 여는 확장자. 나머지는 운영체제 기본 앱 |
 | `vsmdir.showHidden` | `false` | 숨김 항목 표시. Windows 밖에서는 `.`으로 시작하는 이름 |

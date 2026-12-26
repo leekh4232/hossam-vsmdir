@@ -4,6 +4,7 @@ const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
 const ops = require('./lib/fsops');
+const shell = require('./lib/shell');
 const iconTheme = require('./lib/icontheme');
 const { effectiveKeys } = require('./lib/keypresets');
 const git = require('./lib/git');
@@ -22,6 +23,7 @@ const broadcast = m => { for (const p of views.keys()) p.webview.postMessage(m);
 const status = msg => vscode.window.setStatusBarMessage('Hossam VSMdir: ' + msg, 3000);
 let clip = null;                    // { move: bool, paths: [] }
 const terminals = new Map();        // 폴더별 VSMdir 터미널
+const termKinds = new WeakMap();    // 터미널 → 처음 띄운 셸의 종류 (shell.shellKind)
 const mcdCache = new Map();         // 드라이브별 MCD 폴더 목록 { index, from: 맨 먼저 읽은 폴더 }
 let treePick = null;                // 사이드바 트리에서 사용자가 직접 고른 폴더. 트리의 선택은 목록을 따라 움직여서 따로 기억한다
 
@@ -57,28 +59,34 @@ const refresh = focus => post({ type: 'refresh', focus });
 const go = (dir, i = state.active, focusName, noFocus) => post({ type: 'go', pane: i, path: dir, focusName, noFocus });
 
 // ---------------------------------------------------------------- 실행 계열
-function expandVars(cmd) {
-  const p = pane(), q = s => `"${s}"`;
-  return cmd
-    .replace(/%F/g, p?.cur && !p.cur.up ? q(p.cur.path) : '')
-    .replace(/%N/g, p?.cur?.name || '')
-    .replace(/%D/g, q(cwd() || ''))
-    .replace(/%S/g, selection().map(q).join(' '));
-}
-
 function terminalAt(dir) {
   let t = terminals.get(dir);
   if (!t || t.exitStatus) {
     t = vscode.window.createTerminal({ name: 'Hossam VSMdir: ' + (path.basename(dir) || dir), cwd: dir });
     terminals.set(dir, t);
+    termKinds.set(t, shell.shellKind(vscode.env.shell));
   }
   return t;
 }
 
-function runInTerminal(cmd, dir = cwd()) {
-  const t = terminalAt(dir);
+// build(kind): 그 터미널의 셸에 맞는 명령을 만든다. 따옴표 규칙이 셸마다 다르다
+function runInTerminal(build, dir) {
+  let t = terminalAt(dir);
+  // 다른 셸로 들어가 있으면 새 터미널에서 실행한다. state.shell 은 방금 실행한 스크립트의 셸로 남아 있기도 해서
+  // 그 값에 맞춰 따옴표를 붙이면 안 된다 (이름의 일부가 명령으로 실행될 수 있음)
+  if (t.state.shell && shell.shellKind(t.state.shell) !== termKinds.get(t)) {
+    terminals.delete(dir);
+    t = terminalAt(dir);
+  }
   t.show();
-  t.sendText(cmd);
+  t.sendText(build(termKinds.get(t)));
+}
+
+// 사용자가 쓴 명령('/' 명령행, F2~F9)을 실행한다
+function runUserCommand(cmd) {
+  const cur = pane()?.cur, dir = cwd();
+  const values = { F: cur && !cur.up ? [cur.path] : [], N: cur?.name ? [cur.name] : [], D: [dir || ''], S: selection() };
+  try { runInTerminal(kind => shell.expandVars(kind, cmd, values), dir); } catch (e) { err(e); }
 }
 
 const EXEC_WIN = ['.exe', '.com', '.msi'];
@@ -89,9 +97,9 @@ async function openItem(p) {
   const dir = path.dirname(p);
   try {
     if (ops.isWin && EXEC_WIN.includes(e)) {
-      spawn('cmd', ['/d', '/s', '/c', `start "" "${p}"`], { cwd: dir, detached: true, stdio: 'ignore', windowsVerbatimArguments: true, windowsHide: true }).unref();
+      spawn(ops.CMD, ops.cmdArgs('start "" "%VSMDIR_FILE%"'), { cwd: dir, env: { ...process.env, VSMDIR_FILE: p }, detached: true, stdio: 'ignore', windowsVerbatimArguments: true, windowsHide: true }).unref();
     } else if (SCRIPT.includes(e)) {
-      runInTerminal(ops.isWin && e === '.ps1' ? `& "${p}"` : `"${p}"`, dir);
+      runInTerminal(kind => shell.scriptCommand(kind, p), dir);
     } else if (ops.isMac && e === '.app') {
       spawn('open', [p], { detached: true, stdio: 'ignore' }).unref();
     } else if (cfg().get('openInVSCode', []).includes(e) || e === '') {
@@ -516,7 +524,7 @@ A.cmdline = () => {
     qp.hide();
     if (!cmd) return;
     ext.globalState.update('cmdHistory', [cmd, ...hist.filter(h => h !== cmd)].slice(0, 30));
-    runInTerminal(expandVars(cmd));
+    runUserCommand(cmd);
   });
   qp.onDidHide(() => qp.dispose());
   qp.show();
@@ -530,7 +538,7 @@ A.fkey = n => {
       .then(b => b && vscode.commands.executeCommand('workbench.action.openSettings', 'vsmdir.functionKeys'));
     return;
   }
-  runInTerminal(expandVars(def.command));
+  runUserCommand(def.command);
 };
 
 for (let n = 2; n <= 9; n++) A['fkey' + n] = () => A.fkey(n);
