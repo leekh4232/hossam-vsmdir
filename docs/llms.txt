@@ -14,6 +14,7 @@
 
 - [README (전체 단축키 표 · 모든 설정의 기본값)](https://raw.githubusercontent.com/leekh4232/hossam-vsmdir/main/README.md): 사용 방법, 단축키, 설정 표
 - [소개 페이지](https://hvm.hossam.kr/): 기능 요약
+- [사용법](https://hvm.hossam.kr/manual.html): 그림으로 따라 하는 설치, 화면 둘러보기, 실습 10개, 기능별 사용법, 막힐 때, 단축키 표
 
 ## Optional
 

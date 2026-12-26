@@ -43,6 +43,12 @@
   code { font-family: Menlo, Consolas, monospace; font-size: .9em; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: .1em .4em; }
   .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
 
+  .top { border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 18px; height: 52px; font-size: 14.5px; }
+  .top a { color: var(--muted); text-decoration: none; }
+  .top a:hover { color: var(--text); }
+  .top .brand { margin-right: auto; color: var(--text); font-weight: 700; }
+
   header { text-align: center; padding: 72px 0 40px; }
   header .logo { width: 104px; height: 104px; border-radius: 26px; margin: 0 auto 22px; box-shadow: 0 12px 40px color-mix(in srgb, var(--accent) 35%, transparent); }
   h1 { font-size: clamp(34px, 7vw, 56px); font-weight: 900; letter-spacing: -.02em; margin: 0 0 10px; }
@@ -113,6 +119,7 @@
 </script>
 </head>
 <body>
+<nav class="top"><div class="wrap"><a class="brand" href="./">Hossam VSMdir</a><a href="manual.html">사용법</a><a href="https://github.com/leekh4232/hossam-vsmdir">GitHub</a></div></nav>
 <header>
   <div class="wrap">
     <img class="logo" src="assets/icon.png" alt="Hossam VSMdir 아이콘">
@@ -120,6 +127,7 @@
     <p class="tagline"><b>Mdir 키보드 조작</b>에 탐색기·Finder 같은 <b>표 목록</b>을 더한<br>VS Code 안의 <b>파일 관리자</b>.</p>
     <div class="actions">
       <a class="btn primary" href="https://marketplace.visualstudio.com/items?itemName=leekh.vsmdir">VS Code Marketplace에서 설치</a>
+      <a class="btn" href="manual.html">사용법</a>
       <a class="btn" href="https://github.com/leekh4232/hossam-vsmdir">GitHub</a>
     </div>
   </div>
@@ -152,6 +160,7 @@
         <li>방향키로 움직이고 <code>Enter</code>로 폴더에 들어갑니다</li>
         <li><code>Space</code>로 표시한 뒤 <code>Alt+C</code> 복사 · <code>Alt+M</code> 이동, 모든 기능은 우클릭 메뉴와 <code>F12</code>에도 있습니다</li>
     </ol>
+    <p class="req">처음이라면 그림을 보며 따라 하는 <a href="manual.html">사용법</a>부터 보세요. 설치부터 실습 10개까지 예제 파일과 함께 있습니다.</p>
     <p class="req">VS Code 1.90 이상 · Windows · macOS. 전체 단축키와 설정은 <a href="https://github.com/leekh4232/hossam-vsmdir#readme">README</a>에 있습니다.</p>
   </div>
 </main>

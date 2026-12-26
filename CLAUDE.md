@@ -45,6 +45,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 |:--|:--|
 | `README.md` | Marketplace와 GitHub에 보이는 설명. 한눈에 보기 표, 사용 방법, 단축키 표(`<details>`), 설정 표 |
 | `docs/index.html` | GitHub Pages 소개 페이지 https://hvm.hossam.kr (`docs/CNAME`). 기능 카드는 짝수 개(지금 8개) |
+| `docs/manual.html` | 그림 사용법 매뉴얼 https://hvm.hossam.kr/manual.html . 그림은 `docs/assets/manual/*.webp`, 예제는 `docs/assets/vsmdir-practice.zip`. 메뉴 이름·단축키·화면이 바뀌면 함께 고침 |
 | `docs/llms.txt` · `robots.txt` · `sitemap.xml` | AI · 크롤러용. 기능·키·요구 버전이 바뀌면 `llms.txt`와 `index.html`의 JSON-LD도 맞춤 |
 | `media/readme/*.png` · `docs/assets/*.png` | 스크린샷. 같은 그림을 두 곳에 둠 |
 

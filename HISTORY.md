@@ -2,6 +2,20 @@
 
 AI가 다음 작업 전에 읽는 기록. 최신 항목이 위에 옴
 
+## 2026-12-26 그림 사용법 매뉴얼
+
+- 사용자 요청: 학생이 따라 하며 익힐 수 있는 그림 많은 사용법 매뉴얼을 소개 페이지에 만들고 공개
+- `docs/manual.html`(그림 92개, `docs/assets/manual/*.webp`), 예제 `docs/assets/vsmdir-practice.zip`(`vsmdir-연습` 폴더). 소개 페이지 맨 위 메뉴·설치 단추 옆·시작하기, README, `llms.txt`, `sitemap.xml`에 링크
+- 그림은 0.7.4를 별도 `--user-data-dir`·`--extensions-dir`로 띄운 Mac의 VS Code 1.151.1에서 찍음. 창이 가려지면 웹뷰의 `requestAnimationFrame`이 멈춰 PDF가 그려지지 않으므로 `--disable-backgrounding-occluded-windows`를 붙임
+- 확인: 실습 1~10을 새 프로필과 새로 푼 예제로 처음부터 다시 함. PC(1280)·휴대폰(375) 너비, 그림, 링크, 가로 넘침 확인
+- 찾은 결함(고치지 않음)
+  - 파일 탭을 닫고 돌아오거나 QCD·`F12` 선택 창을 `Esc`로 닫으면 목록에 포커스가 없어 키가 듣지 않음. 목록을 한 번 누르거나 `Ctrl+Alt+M` 두 번으로 풀림
+  - 목록을 연 뒤 처음 보는 PDF는 약 30초 걸림. `pdf.worker.min.mjs`를 Worker로 읽지 못해 30초 뒤 대체 방식(fake worker)으로 넘어감
+  - 복사·이동·풀기의 「사이드바 트리에서 고른 폴더」가 목록을 따라가 지금 보는 폴더로 나옴
+  - MCD가 `/`부터 폴더 30,000개까지만 읽어 Mac에서 깊은 폴더가 나오지 않을 수 있음
+  - 압축·풀기 뒤에 표시가 남아 이어서 삭제하면 표시한 파일이 지워짐
+- 남은 일: Windows 화면과 동작 확인, 위 결함, `package.json` `description`의 `듀얼 패널`·`폴더 비교`
+
 ## 2026-12-23 불편한 점 보내기 (0.7.4)
 
 - 사용자 요청: 확장 안의 입력창에서 전송하면 `leekh4232/hossam-vsmdir`에 GitHub 이슈로 등록. 규격은 hossam-repo-sync의 `docs/feedback-spec.md`

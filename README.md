@@ -18,6 +18,8 @@
 
 🌐 **소개 페이지 · [hvm.hossam.kr](https://hvm.hossam.kr/)**
 
+📖 **그림으로 따라 하는 사용법 · [hvm.hossam.kr/manual.html](https://hvm.hossam.kr/manual.html)**
+
 </div>
 
 <br>
@@ -63,6 +65,8 @@ ext install leekh.vsmdir
 ```
 
 ## 사용 방법
+
+처음이라면 [그림으로 따라 하는 사용법](https://hvm.hossam.kr/manual.html)을 보세요. 예제 파일로 하는 실습 10개와 기능별 화면이 있습니다.
 
 1. 왼쪽 활동 막대의 **Hossam VSMdir 아이콘**을 누르거나 `Ctrl+Alt+M`을 누릅니다. 사이드바에 세 영역으로 나뉜 폴더 트리가, 편집기 탭에 파일 목록이 열립니다. `Ctrl+Alt+M`을 다시 누르면 목록이 닫힙니다.
 2. 방향키로 움직이고 `Enter`로 폴더에 들어갑니다. `Backspace`는 상위 폴더입니다.
