@@ -15,6 +15,7 @@ body {
 }
 .btn:hover { background: var(--vscode-toolbar-hoverBackground); }
 .btn kbd { font-size: 10px; opacity: .6; font-family: inherit; }
+.btn kbd:empty { display: none; }
 .btn.on { background: var(--vscode-toolbar-activeBackground, var(--vscode-toolbar-hoverBackground)); }
 .sep { flex: none; width: 1px; height: 18px; background: var(--vscode-panel-border); margin: 0 6px; }
 select {
@@ -25,7 +26,7 @@ select {
 #panes { flex: 1; display: flex; min-height: 0; min-width: 0; }
 .pane { position: relative; }
 .pane { flex: 1; min-width: 0; display: flex; flex-direction: column; container-type: inline-size; }
-.pathbar { display: flex; align-items: center; gap: 2px; padding: 5px 8px; border-top: 2px solid transparent; }
+.pathbar { display: flex; align-items: center; gap: 2px; padding: 5px 8px; border-top: 2px solid transparent; overflow: hidden; }
 .pane.active .pathbar { border-top-color: var(--vscode-focusBorder); }
 .ibtn {
   flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
@@ -222,7 +223,8 @@ body.typecolors .tc-exe .nm { color: var(--vscode-terminal-ansiGreen, #23d18b); 
 body.typecolors .tc-arc .nm { color: var(--vscode-terminal-ansiMagenta, #d670d6); }
 body.typecolors .tc-img .nm { color: var(--vscode-terminal-ansiCyan, #29b8db); }
 body.typecolors .tc-media .nm { color: var(--vscode-terminal-ansiYellow, #e5e510); }
-body.typecolors .tc-doc .nm { color: var(--vscode-terminal-ansiBlue, #3b8eea); }
+/* 터미널의 파랑은 어두운 고대비 테마에서 검은 바탕에 묻힌다 */
+body.typecolors .tc-doc .nm { color: var(--vscode-charts-blue, #59a4f9); }
 tr.row.mark .name .nm, .pane.active .wrap:focus tr.row.cur .name .nm { color: inherit; }
 
 /* ---------- 목록 안에서 이름 바꾸기 ---------- */
