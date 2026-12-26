@@ -26,6 +26,7 @@ const status = msg => vscode.window.setStatusBarMessage('Hossam VSMdir: ' + msg,
 let clip = null;                    // { move: bool, paths: [] }
 const terminals = new Map();        // 폴더별 VSMdir 터미널
 const termKinds = new WeakMap();    // 터미널 → 처음 띄운 셸의 종류 (shell.shellKind)
+const readyTerms = new WeakMap();   // 터미널 → 명령을 보내도 될 때 끝나는 약속 (whenReady)
 const busyTerms = new Set();        // 명령이 돌고 있는 터미널 (셸 통합이 되는 셸에서만 알 수 있음)
 const mcdCache = new Map();         // 드라이브별 MCD 폴더 목록 { index, from: 맨 먼저 읽은 폴더 }
 let treePick = null;                // 사이드바 트리에서 사용자가 직접 고른 폴더. 트리의 선택은 목록을 따라 움직여서 따로 기억한다
@@ -68,11 +69,11 @@ function selection() {
   return p.cur && !p.cur.up ? [p.cur.path] : [];
 }
 
-// 확인 창. Esc 로 닫으면 포커스가 목록으로 돌아오지 않아 직접 돌려준다 (사이드바 트리에서 부른 명령은 트리에 둔다)
+// 확인 창. 닫으면 포커스가 목록으로 돌아오지 않아 직접 돌려준다 (사이드바 트리에서 부른 명령은 트리에 둔다)
 async function modal(kind, msg, detail, ...buttons) {
   const fromList = panel?.active && !treeFile;
   const pick = await vscode.window[`show${kind}Message`](msg, { modal: true, detail }, ...buttons);
-  if (!pick && fromList) post({ type: 'focusList' });
+  if (fromList) post({ type: 'focusList' });
   return pick;
 }
 
@@ -83,12 +84,25 @@ const refresh = focus => post({ type: 'refresh', focus });
 const go = (dir, i = state.active, focusName, noFocus) => post({ type: 'go', pane: i, path: dir, focusName, noFocus });
 
 // ---------------------------------------------------------------- 실행 계열
+// 맥·리눅스의 PowerShell은 켜지는 동안 받은 Enter를 줄바꿈으로 읽어, 명령이 적히기만 하고 실행되지 않는다
+// 첫 프롬프트가 뜬 뒤 입력을 받기 시작할 때까지 기다린다. 셸 통합이 꺼져 있으면 알 수 없어 5초 뒤에 보낸다
+function whenReady(t, kind) {
+  if (ops.isWin || kind !== 'pwsh') return null;
+  return new Promise(done => {
+    const finish = () => { sub?.dispose(); clearTimeout(timer); done(); };
+    const timer = setTimeout(finish, 5000);
+    const sub = vscode.window.onDidChangeTerminalShellIntegration?.(e => { if (e.terminal === t) setTimeout(finish, 500); });
+  });
+}
+
 function terminalAt(dir) {
   let t = terminals.get(dir);
   if (!t || t.exitStatus) {
     t = vscode.window.createTerminal({ name: 'Hossam VSMdir: ' + (path.basename(dir) || dir), cwd: dir });
     terminals.set(dir, t);
-    termKinds.set(t, shell.shellKind(vscode.env.shell));
+    const kind = shell.shellKind(vscode.env.shell);
+    termKinds.set(t, kind);
+    readyTerms.set(t, whenReady(t, kind));
   }
   return t;
 }
@@ -104,7 +118,9 @@ function runInTerminal(build, dir) {
     t = terminalAt(dir);
   }
   t.show();
-  t.sendText(build(termKinds.get(t)));
+  const text = build(termKinds.get(t)), ready = readyTerms.get(t);
+  if (ready) ready.then(() => t.sendText(text));
+  else t.sendText(text);
 }
 
 // 사용자가 쓴 명령('/' 명령행, F2~F9)을 실행한다

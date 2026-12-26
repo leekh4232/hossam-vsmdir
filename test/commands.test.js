@@ -206,6 +206,27 @@ test('명령행: 고른 기록을 실행하고, 도는 프로그램이 있는 �
   assert.deepEqual(h.terminals.map(t => t.sent), [['echo $(one)', 'ec'], ['ec']]);
 });
 
+test('맥·리눅스의 PowerShell: 새 터미널은 준비된 뒤에 명령을 보냄', { skip: ops.isWin }, async () => {
+  await set({ 'a.sh': '' }, ['a.sh']);
+  h.shell = '/usr/local/bin/pwsh';
+  h.terminals.forEach(t => { t.exitStatus = {}; });
+  h.store.set('cmdHistory', ['one', 'two']);
+  const from = h.terminals.length, exec = i => {
+    h.cmds['vsmdir.cmdline']();
+    h.qp.selectedItems = [h.qp.items.find(x => x.cmd === i)];
+    h.events.accept();
+  };
+  exec('one');
+  exec('two');
+  const [t, ...rest] = h.terminals.slice(from);
+  assert.deepEqual([t.sent, rest], [[], []]);
+  h.events.integration({ terminal: {} });
+  h.events.integration({ terminal: t });
+  await new Promise(r => setTimeout(r, 700));
+  assert.deepEqual(t.sent, ['one', 'two']);
+  h.shell = '/bin/zsh';
+});
+
 test("'..' 에서 경로 복사: 지금 폴더", async () => {
   await h.onMessage({ type: 'state', active: 0, panes: [{ path: root, cur: { path: path.dirname(root), name: '..', isDir: true, up: true }, marked: [] }] });
   h.cmds['vsmdir.copyPath']();

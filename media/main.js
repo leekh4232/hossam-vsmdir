@@ -681,7 +681,8 @@ window.addEventListener('message', ({ data: m }) => {
     syncDrive();
     render(p, keep);
     updateNavButtons(p);
-    if (p.i === active && !m.noFocus && !document.activeElement?.closest('input, .popup')) focusPane();
+    // 새로 고침은 포커스가 이미 이 화면에 있을 때만 목록에 준다. 그사이 띄운 이름 입력창이 닫히고 다음 Enter 가 목록에 적용된다
+    if (p.i === active && !m.noFocus && (nav || document.hasFocus()) && !document.activeElement?.closest('input, .popup')) focusPane();
   } else if (m.type === 'keys') {
     setKeys(m.keys);
   } else if (m.type === 'go') {

@@ -118,6 +118,19 @@ test('저절로 다시 그릴 때: 스크롤과 그사이 옮긴 커서가 그�
   assert.deepEqual(r, [5000, 5000, 'f299', 'f450']);
 });
 
+test('작업이 끝난 뒤의 새로 고침은 다른 곳의 포커스를 빼앗지 않음', skip, () => {
+  assert.deepEqual(inBrowser(() => {
+    const out = [], wrap = $('.wrap', p.el), focused = () => document.activeElement === wrap;
+    for (const here of [false, true]) {
+      document.hasFocus = () => here;
+      list([file('a', 1)]); wrap.blur();
+      post({ type: 'refresh' }); list([file('a', 1)]); out.push(focused());
+      wrap.blur(); go(p, '/x'); list([], { path: '/x' }); out.push(focused());
+    }
+    return out;
+  }), [false, true, true, true]);
+});
+
 test('드라이브 선택: 가장 가까운 드라이브, 목록에 없는 곳이면 비움. 새로 고침은 목록을 다시 달라고 함', skip, () => {
   const r = inBrowser(() => {
     const out = [], sel = $('#drive'), show = path => { go(p, path); post({ type: 'list', pane: 0, req: p.req, path, parent: null, entries: [], disk: { free: 1, total: 2 } }); out.push(sel.value); };
