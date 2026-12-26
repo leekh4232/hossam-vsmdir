@@ -23,19 +23,19 @@ fs.writeFileSync(path.join(root, 'a.txt'), 'a');
 
 // ---------- 가짜 vscode
 const shown = [], ran = [], statuses = [], posted = [], cmds = {}, treeViews = {};
-let answers = [], onMessage, quickPick, input;
+let answers = [], onMessage, quickPick, input, panelOptions;
 const store = new Map([['paths', [root]], ['favorites', [UNC, root]]]);
 const none = () => ({ dispose() {} });
 class EventEmitter { constructor() { this.event = none; } fire() {} }
 const vscode = {
   EventEmitter,
   ThemeIcon: class {}, TreeItem: class {}, TreeItemCollapsibleState: {}, ViewColumn: {}, ProgressLocation: {},
-  Uri: { file: p => ({ fsPath: p, scheme: 'file', toString: () => 'file:' + p }), joinPath: (u, ...s) => vscode.Uri.file(path.join(u.fsPath, ...s)) },
+  Uri: { from: u => u, file: p => ({ fsPath: p, scheme: 'file', toString: () => 'file:' + p }), joinPath: (u, ...s) => vscode.Uri.file(path.join(u.fsPath, ...s)) },
   extensions: { all: [], getExtension: () => undefined },
   env: {},
   commands: { registerCommand: (id, fn) => { cmds[id] = fn; return none(); }, executeCommand: async (...a) => { ran.push(a); } },
   workspace: {
-    getConfiguration: () => ({ get: (k, d) => d, inspect: () => undefined }), onDidChangeConfiguration: none, onDidChangeWorkspaceFolders: none,
+    getConfiguration: () => ({ get: (k, d) => (k === 'allowedUNCHosts' ? ['server1'] : d), inspect: () => undefined }), onDidChangeConfiguration: none, onDidChangeWorkspaceFolders: none,
     fs: { delete: async () => { throw new Error("Unknown (FileSystemError): UNC host 'localhost' access is not allowed. Please update the 'security.allowedUNCHosts' setting if you want to allow this host."); } },
   },
   window: {
@@ -46,7 +46,7 @@ const vscode = {
     withProgress: (_, fn) => fn({ report() {} }, { isCancellationRequested: false }),
     createTreeView: (id, o) => (treeViews[id] = { ...o, visible: false, selection: [], reveal: async () => {}, dispose() {},
       onDidExpandElement: f => { treeViews[id + '.expand'] = f; }, onDidCollapseElement: none, onDidChangeSelection: none, onDidChangeVisibility: none }),
-    createWebviewPanel: () => ({
+    createWebviewPanel: (id, title, column, options) => (panelOptions = options, {
       webview: { postMessage: m => posted.push(m), onDidReceiveMessage: f => { onMessage = f; }, asWebviewUri: u => u, cspSource: '' },
       reveal() {}, onDidChangeViewState: none, onDidDispose: none,
     }),
@@ -134,4 +134,17 @@ test('다른 오류는 전과 같다', async () => {
   await tick();
   assert.match(shown[0].msg, /폴더가 없습니다/);
   await close();
+});
+
+test('미리보기: 허용한 서버를 Windows에서만 웹뷰가 읽을 곳에 더한다', async () => {
+  const ops = require('../lib/fsops'), { isWin } = ops;
+  const hosts = async win => {
+    ops.isWin = win;
+    await cmds['vsmdir.newWindow']();
+    return panelOptions.localResourceRoots.filter(u => u.authority);
+  };
+  try {
+    assert.deepEqual(await hosts(true), [{ scheme: 'file', authority: 'server1', path: '/' }]);
+    assert.deepEqual(await hosts(false), []);
+  } finally { ops.isWin = isWin; }
 });

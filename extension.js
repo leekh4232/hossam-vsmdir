@@ -853,8 +853,15 @@ async function openPanel(preserveFocus = false, opts = {}) {
   }
   const media = vscode.Uri.joinPath(ext.extensionUri, 'media');
   const codicons = vscode.Uri.joinPath(ext.extensionUri, 'media', 'codicons');      // npm run vendor 로 복사
+  // 네트워크 서버(\\서버\공유)의 그림·PDF·동영상도 보이게, 사용자가 VS Code에서 허용한 서버를 더한다
+  // 웹뷰는 이 주소를 서버별로 가리지 못한다. 허용하지 않은 서버는 VS Code가 파일을 읽을 때 막는다
+  const uncHosts = ops.isWin ? vscode.workspace.getConfiguration('security').get('allowedUNCHosts') || [] : [];
   const p = vscode.window.createWebviewPanel(VIEW, 'Hossam VSMdir', { viewColumn: opts.newWindow ? vscode.ViewColumn.Beside : vscode.ViewColumn.One, preserveFocus }, {
-    enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [media, codicons, ...iconTheme.extensionRoots(), ...ops.drives().map(d => vscode.Uri.file(d)), vscode.Uri.file(os.tmpdir())],
+    enableScripts: true, retainContextWhenHidden: true,
+    localResourceRoots: [
+      media, codicons, ...iconTheme.extensionRoots(), vscode.Uri.file(os.tmpdir()),
+      ...ops.drives().map(d => vscode.Uri.file(d)), ...uncHosts.map(h => vscode.Uri.from({ scheme: 'file', authority: h, path: '/' })),
+    ],
   });
   views.set(p, { state: { active: 0, panes: [] }, start: opts.start });
   setCurrent(p);
