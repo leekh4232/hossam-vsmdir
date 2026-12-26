@@ -26,6 +26,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 
 - 웹뷰 스크립트는 `main.js` → `nav.js` → `extra.js` → `finder.js` 순서로 읽는 일반 스크립트이며 전역을 공유함. `nav.js`가 `main.js`의 `vscode`를 쓰므로 순서를 바꾸지 않음. `ready` 메시지는 모든 스크립트를 읽은 뒤 `finder.js` 끝에서 보냄
 - Hossam VSMdir 창(웹뷰 패널)은 여러 개 열 수 있음(새 창 (옆 칸)). `extension.js`의 `views` Map이 창마다 상태·폴더 감시를 들고, `panel`·`state`는 마지막으로 앞에 있던 창을 가리킴. 창에서 온 메시지에는 그 창으로 답함
+- 표시(`p.marked`)와 커서(`p.cur`)는 `p.items`의 번호임. 목록을 다시 늘어놓을 때는 `build`를 바로 부르지 않고 이름으로 되찾는 `rebuild`를 씀
 - `p.items`에 그룹 머리줄(`hdr: true`)이 섞일 수 있음. 커서 이동·표시·열기에서 `hdr`를 건너뜀(`skipHdr`)
 - 웹뷰 CSP가 인라인 `style="…"` 속성을 막음. 스타일은 클래스나 `el.style.setProperty`·CSSOM으로 줌
 - 목록 우클릭 메뉴는 `data-vscode-context`(`webviewSection`: `item`·`background`)와 `package.json`의 `webview/context` 메뉴로 만듦. 트리 우클릭 메뉴는 `view/item/context`(`view =~ /^vsmdir\.tree\./`, `viewItem`: `folder`·`favorite`·`workspace`, 파일은 `file`·`fileArchive`, 묶음 마디는 `group`). 트리의 파일에서 부른 명령은 `onTreeFile`이 `treeFile`을 잠깐 세워 `selection()`·`cwd()`가 그 파일을 가리키게 함. 그래서 목록용 동작(`A.*`)은 대상을 첫 `await` 전에 정해야 함
@@ -37,8 +38,10 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 - 문법 검사: `for f in extension.js lib/*.js media/*.js; do node --check $f; done`
 - 불편한 점 보내기: `npm test` (가짜 서버. 실제 GitHub에는 연결하지 않음)
 - 막힌 네트워크 서버 안내: 역시 `npm test`(`test/unc.test.js`, 가짜 `vscode`와 `fs`)
+- 복사·이동·압축·이름 바꾸기가 실패하거나 취소돼도 파일을 잃지 않는지: 역시 `npm test`(`test/files.test.js`는 진짜 폴더, `test/commands.test.js`는 명령까지). 덮어쓰는 기능을 새로 만들 때는 `lib/fsops.js`의 `transfer`·`writeWhole`·`renameAll`을 거치고 여기에 시험을 더함
+- 목록을 다시 늘어놓아도 표시가 같은 파일에 남는지: 역시 `npm test`(`test/webview.test.js`, 화면 없는 Chrome·Edge)
 - 이름이 명령으로 실행되지 않는지: 역시 `npm test`(`test/shell.test.js`). 있는 셸을 진짜로 띄우며, Windows에서는 `ELECTRON_RUN_AS_NODE=1`로 `Code.exe test\shell.test.js`를 돌려도 됨
-- 확장 쪽 동작은 `vscode` 모듈을 가짜 객체로 바꿔 `extension.js`를 불러와 시험했음(저장소에 보관하지 않음)
+- 확장 쪽 동작은 `vscode` 모듈을 가짜 객체로 바꾼 `test/host.js`로 `extension.js`를 불러와 시험함
 - 웹뷰는 `acquireVsCodeApi`를 흉내 내는 html에 `media/*.js`를 넣고 Chrome headless로 화면을 찍어 확인했음
 - 실제 VS Code 확인: `code --extensionDevelopmentPath=<이 폴더>`로 개발용 창을 띄운 뒤 `Developer: Reload Window`
 
