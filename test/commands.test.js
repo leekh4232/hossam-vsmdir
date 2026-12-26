@@ -30,8 +30,9 @@ const now = () => Object.fromEntries(fs.readdirSync(root).map(n => [n.normalize(
 const batch = async (mode, ...answers) => {
   h.quickPick = x => x.v === mode || x.go;
   h.input = answers;
-  await Promise.race([h.cmds['vsmdir.batchRename'](), tick()]);
-  await tick();
+  let done = false;
+  h.cmds['vsmdir.batchRename']().then(() => { done = true; });
+  await until(() => done || h.shown.length);         // 알림을 띄우면 닫을 때까지 끝나지 않는다
 };
 
 test('일괄 이름 바꾸기: 이름이 그대로인 항목을 덮어쓰지 않음', async () => {
