@@ -34,7 +34,24 @@ let treeFile = null;
 const cwd = () => (treeFile ? path.dirname(treeFile) : pane()?.path);
 const post = m => panel && panel.webview.postMessage(m);
 const isBg = arg => arg && arg.webviewSection === 'background';
-const err = e => vscode.window.showErrorMessage('Hossam VSMdir: ' + (e.message || e));
+const err = e => noticeBlocked(e) || vscode.window.showErrorMessage('Hossam VSMdir: ' + (e.message || e));
+
+// VS Code가 네트워크 서버를 막아서 난 오류면 푸는 방법을 알리고 true. 같은 서버의 알림이 떠 있으면 새로 띄우지 않는다
+const blockedNotices = new Set();
+const blockedText = host => `VS Code가 네트워크 서버 '${host}'에 접근하는 것을 막았습니다`;
+const errText = e => { const host = ops.blockedHost(e); return host ? blockedText(host) : e.message; };
+function noticeBlocked(e) {
+  const host = ops.blockedHost(e), key = host?.toLowerCase();
+  if (!host) return false;
+  if (blockedNotices.has(key)) { status(blockedText(host)); return true; }
+  blockedNotices.add(key);
+  vscode.window.showErrorMessage(`Hossam VSMdir: ${blockedText(host)}. 믿을 수 있는 서버이면 설정 security.allowedUNCHosts에 ${host} 항목을 추가하고, VS Code 창을 모두 닫았다가 다시 켜세요.`, '설정 열기')
+    .then(pick => {
+      blockedNotices.delete(key);
+      if (pick) vscode.commands.executeCommand('workbench.action.openSettings', '@id:security.allowedUNCHosts');
+    });
+  return true;
+}
 
 function selection() {
   if (treeFile) return [treeFile];
@@ -114,7 +131,7 @@ async function openItem(p) {
 async function pickFolder(title, extra = []) {
   const items = [...extra];
   // 사이드바 트리에서 고른 폴더를 맨 위에 둔다 (목록에서 트리로 끌어다 놓기 대신)
-  if (treePick && !ops.samePath(treePick, cwd()) && fs.existsSync(treePick)) items.unshift({ label: '$(list-tree) 사이드바 트리에서 고른 폴더', description: treePick, dest: treePick });
+  if (treePick && !ops.samePath(treePick, cwd()) && ops.exists(treePick)) items.unshift({ label: '$(list-tree) 사이드바 트리에서 고른 폴더', description: treePick, dest: treePick });
   ext.globalState.get('qcd', []).forEach((p, i) => p && items.push({ label: `$(bookmark) QCD ${(i + 1) % 10}`, description: p, dest: p }));
   items.push({ label: '$(folder-opened) 폴더 찾아보기…', browse: true }, { label: '$(edit) 경로 직접 입력…', type: true });
   const pick = await vscode.window.showQuickPick(items, { title, placeHolder: '대상 폴더를 고르세요' });
@@ -125,7 +142,7 @@ async function pickFolder(title, extra = []) {
     return r && r[0].fsPath;
   }
   const typed = await vscode.window.showInputBox({ title, prompt: '대상 폴더 경로', value: cwd() });
-  if (typed && !fs.existsSync(typed)) { err(`폴더가 없습니다: ${typed}`); return; }
+  if (typed && !ops.exists(typed)) { err(`폴더가 없습니다: ${typed}`); return; }
   return typed;
 }
 
@@ -692,7 +709,7 @@ async function preview(view, p) {
     let text = buf.toString('utf8');
     if (text.includes('�')) { try { text = new TextDecoder('euc-kr').decode(buf); } catch { /* 그대로 */ } }
     return { ...info, kind: 'text', text, cut: st.size > buf.length };
-  } catch (e) { return { ...info, kind: 'error', message: e.message }; }
+  } catch (e) { return { ...info, kind: 'error', message: errText(e) }; }
 }
 
 // F12 메뉴, F1 도움말: 모든 동작과 단축키
@@ -769,7 +786,7 @@ function activate(context) {
   // 사이드바 트리: 활동 막대 아이콘으로 보기를 열면 목록(편집기 탭)도 연다
   // 워크스페이스(ws)·즐겨찾기(fav)·파일 시스템(fs) 세 보기가 위아래로 놓이고 저마다 접고 편다
   trees = createTrees(context, {
-    groups: treeGroups, drop: (paths, dest) => drop(paths, dest, 'auto'),
+    groups: treeGroups, drop: (paths, dest) => drop(paths, dest, 'auto'), onError: noticeBlocked,
     shown: d => (!d.hidden || cfg().get('showHidden')) && (!d.system || cfg().get('showSystem')),
     onVisible: () => { if (!panel) openPanel(true); },
   });
@@ -1016,10 +1033,10 @@ let lastEditorFile = null, pendingReveal = null;
 function editorFile() {
   const ed = vscode.window.activeTextEditor;
   if (ed && ed.document.uri.scheme === 'file') return ed.document.uri.fsPath;
-  if (lastEditorFile && fs.existsSync(lastEditorFile)) return lastEditorFile;
+  if (lastEditorFile && ops.exists(lastEditorFile)) return lastEditorFile;
   for (const g of vscode.window.tabGroups.all) {
     const u = g.activeTab?.input?.uri;
-    if (u?.scheme === 'file' && fs.existsSync(u.fsPath)) return u.fsPath;
+    if (u?.scheme === 'file' && ops.exists(u.fsPath)) return u.fsPath;
   }
   return null;
 }
@@ -1078,11 +1095,11 @@ function treeGroups(mode) {
   return [{ id: 'drive', roots: driveRoots() }];
 }
 function recentRoots() {
-  return ext.globalState.get('recent', []).filter(p => fs.existsSync(p)).map(p => ({ label: path.basename(p) || p, icon: 'folder', path: p, recent: true }));
+  return ext.globalState.get('recent', []).filter(ops.exists).map(p => ({ label: path.basename(p) || p, icon: 'folder', path: p, recent: true }));
 }
 function favRoots() {
   const home = os.homedir();
-  return favorites().filter(p => fs.existsSync(p)).map(p => {
+  return favorites().filter(ops.exists).map(p => {
     const k = SPECIAL.find(([, , rel]) => ops.samePath(path.join(home, rel), p));
     return { label: k ? k[0] : path.basename(p) || p, icon: k ? k[1] : 'star-full', path: p, fav: true };
   });
@@ -1116,9 +1133,14 @@ async function onMessage(p, m) {
       // 마지막으로 보던 폴더에서 다시 연다. 그 폴더가 없어졌으면 작업 폴더(없으면 홈)에서 연다. 새 창은 연 창의 폴더에서
       const ok = q => q && fs.existsSync(q);
       const paths = [ok(v.start) ? v.start : ok(saved[0]) ? saved[0] : start];
-      const pend = p === panel ? pendingReveal : null;
+      let pend = p === panel ? pendingReveal : null;
+      if (pend) {
+        pendingReveal = null;
+        // 막힌 서버에서 시작하면 빈 창이 되므로 안내만 하고 보던 폴더에서 연다
+        await fs.promises.access(pend.dir).catch(e => { if (noticeBlocked(e)) pend = null; });
+      }
       const focus = pend?.name, noFocus = !!pend?.noFocus;
-      if (pend) { paths[0] = pend.dir; pendingReveal = null; }
+      if (pend) paths[0] = pend.dir;
       // 탭: 없어진 폴더는 뺀다. 새 창은 탭 하나로 시작한다
       const tabs = v.start ? [] : (ext.globalState.get('tabs') || []).map(t => t && Array.isArray(t.list) ? { list: t.list.filter(ok), cur: t.cur } : null);
       reply({
@@ -1147,7 +1169,10 @@ async function onMessage(p, m) {
         // .gitignore 에 걸린 항목은 따로 알려 흐리게 그린다 (Git 확인이 느릴 수 있어 목록을 먼저 보낸다)
         git.ignoredIn(r.path, r.entries.map(e => e.name)).then(names => names && reply({ type: 'ignored', pane: m.pane, path: r.path, names }));
       }
-      catch (e) { reply({ type: 'error', pane: m.pane, message: e.message }); }
+      catch (e) {
+        reply({ type: 'error', pane: m.pane, message: errText(e) });
+        noticeBlocked(e);
+      }
       break;
     case 'state':
       v.state = m;

@@ -36,6 +36,7 @@ Mdir 스타일 파일 관리자 VS Code 확장. 빌드 단계 없는 순수 JS(`
 
 - 문법 검사: `for f in extension.js lib/*.js media/*.js; do node --check $f; done`
 - 불편한 점 보내기: `npm test` (가짜 서버. 실제 GitHub에는 연결하지 않음)
+- 막힌 네트워크 서버 안내: 역시 `npm test`(`test/unc.test.js`, 가짜 `vscode`와 `fs`)
 - 이름이 명령으로 실행되지 않는지: 역시 `npm test`(`test/shell.test.js`). 있는 셸을 진짜로 띄우며, Windows에서는 `ELECTRON_RUN_AS_NODE=1`로 `Code.exe test\shell.test.js`를 돌려도 됨
 - 확장 쪽 동작은 `vscode` 모듈을 가짜 객체로 바꿔 `extension.js`를 불러와 시험했음(저장소에 보관하지 않음)
 - 웹뷰는 `acquireVsCodeApi`를 흉내 내는 html에 `media/*.js`를 넣고 Chrome headless로 화면을 찍어 확인했음
