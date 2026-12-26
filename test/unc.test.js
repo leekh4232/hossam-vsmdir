@@ -20,8 +20,9 @@ const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vsmdir-unc-'
 test.after(() => fs.rmSync(root, { recursive: true, force: true }));
 fs.writeFileSync(path.join(root, 'a.txt'), 'a');
 
+const config = { allowedUNCHosts: ['server1'] };
 const h = require('./host').start(root, {
-  store: { paths: [root], favorites: [UNC, root] }, config: { allowedUNCHosts: ['server1'] },
+  store: { paths: [root], favorites: [UNC, root] }, config,
   delete: async () => { throw new Error("Unknown (FileSystemError): UNC host 'localhost' access is not allowed. Please update the 'security.allowedUNCHosts' setting if you want to allow this host."); },
 });
 const { vscode, cmds, shown, ran, statuses, posted, treeViews } = h;
@@ -117,5 +118,11 @@ test('미리보기: 허용한 서버를 Windows에서만 웹뷰가 읽을 곳에
   try {
     assert.deepEqual(await hosts(true), [{ scheme: 'file', authority: 'server1', path: '/' }]);
     assert.deepEqual(await hosts(false), []);
+    // 막지 않게 설정했으면 허용 목록이 비어 있어도 네트워크 경로를 읽을 수 있어야 한다. 웹뷰는 서버를 가리지 못해 하나면 된다
+    config.allowedUNCHosts = [];
+    assert.deepEqual(await hosts(true), []);
+    config.restrictUNCAccess = false;
+    assert.equal((await hosts(true)).length, 1);
+    assert.ok(h.panelOptions.localResourceRoots.some(u => u.fsPath === 'Z:\\'));      // 창을 연 뒤에 꽂을 드라이브
   } finally { ops.isWin = isWin; }
 });

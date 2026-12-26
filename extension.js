@@ -1003,7 +1003,9 @@ function watchDir(p, dir) {
   v.watchDir = dir;
   try {
     v.watcher = fs.watch(dir, (ev, name) => {
-      if (name === path.basename(dir)) stop();      // 폴더 자체가 지워졌거나 이름이 바뀜. 새로 고친 뒤 다시 감시한다
+      // 폴더 자체가 지워졌거나 이름이 바뀜. 새로 고친 뒤 다시 감시한다
+      // Windows는 이때 전체 경로를 끝없이 보내고, 감시를 닫아야 폴더가 다 지워진다
+      if (name && path.basename(name) === path.basename(dir)) stop();
       reload(300);
       if (ev === 'rename' && name) treeTimer ||= setTimeout(() => { treeTimer = null; trees.refresh(true); }, 1000);
     });
